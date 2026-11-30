@@ -152,7 +152,9 @@
 		var ultimo = aFecha(ULTIMO);
 		var actual = claveMes(estado.anio, estado.mes);
 
-		document.getElementById('titulo-mes').textContent = formatoMes.format(new Date(estado.anio, estado.mes - 1, 1));
+		// Se pone en mayúscula solo la primera letra ("Diciembre de 2026"); text-capitalize cambiaba también el "de"
+		var titulo = formatoMes.format(new Date(estado.anio, estado.mes - 1, 1));
+		document.getElementById('titulo-mes').textContent = titulo.charAt(0).toUpperCase() + titulo.slice(1);
 		// No se permite ir antes del mes actual ni después del último mes reservable
 		botonAnterior.disabled = actual <= claveMes(hoy.getFullYear(), hoy.getMonth() + 1);
 		botonSiguiente.disabled = actual >= claveMes(ultimo.getFullYear(), ultimo.getMonth() + 1);
