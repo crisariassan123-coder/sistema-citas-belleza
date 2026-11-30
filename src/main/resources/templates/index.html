@@ -22,9 +22,11 @@
 			<div class="col-md-6">
 				<h1 class="display-5 mb-3">Belleza que te hace sentir tú</h1>
 				<p class="lead text-secundario mb-4">
-					Muy pronto podrás agendar tu cita en línea en menos de un minuto, sin llamadas ni esperas.
+					Agenda tu cita en línea en menos de un minuto, sin llamadas ni esperas.
 				</p>
-				<button type="button" class="btn btn-primary btn-salon" disabled>Agenda tu cita · muy pronto</button>
+				<a th:href="@{/reservar}" class="btn btn-primary btn-salon d-inline-flex align-items-center">
+					<i class="bi bi-calendar-heart me-2"></i>Agenda tu cita
+				</a>
 			</div>
 			<div class="col-md-6">
 				<div class="tarjeta-salon fondo-suave d-flex align-items-center justify-content-center" style="min-height:260px">

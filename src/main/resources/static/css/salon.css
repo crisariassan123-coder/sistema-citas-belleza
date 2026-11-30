@@ -197,3 +197,245 @@ h1, h2, .titulo-serif {
 	border: 0;
 	border-radius: 12px;
 }
+
+/* ===== Reserva de la clienta (HU-10, HU-11, HU-12) ===== */
+
+/* Se limita el ancho para que el flujo se lea como en un celular, también en escritorio */
+.contenedor-reserva {
+	max-width: 560px;
+}
+
+/* Se dibuja el indicador de pasos como cuatro círculos unidos por una línea */
+.pasos-reserva {
+	display: flex;
+	list-style: none;
+	padding: 0;
+	margin: 0;
+}
+
+.paso-item {
+	flex: 1;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 0.25rem;
+	position: relative;
+	font-size: 0.8rem;
+	color: var(--salon-texto-sec);
+}
+
+.paso-item:not(:first-child)::before {
+	content: '';
+	position: absolute;
+	top: 16px;
+	right: 50%;
+	width: 100%;
+	height: 2px;
+	background: var(--salon-deshabilitado);
+	z-index: 0;
+}
+
+.paso-num {
+	width: 32px;
+	height: 32px;
+	border-radius: 50%;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	background: #fff;
+	border: 2px solid var(--salon-deshabilitado);
+	font-weight: 700;
+	position: relative;
+	z-index: 1;
+}
+
+.paso-item.actual .paso-num,
+.paso-item.hecho .paso-num {
+	background: var(--salon-primario);
+	border-color: var(--salon-primario);
+	color: #fff;
+}
+
+.paso-item.actual,
+.paso-item.hecho {
+	color: var(--salon-primario-hover);
+	font-weight: 600;
+}
+
+.paso-item.hecho:not(:first-child)::before,
+.paso-item.actual:not(:first-child)::before {
+	background: var(--salon-primario);
+}
+
+/* Se muestran los servicios como tarjetas tocables */
+.opcion-servicio {
+	display: flex;
+	align-items: center;
+	gap: 1rem;
+	width: 100%;
+	padding: 1rem;
+	border: 2px solid transparent;
+	text-align: left;
+	color: inherit;
+	min-height: 56px;
+	transition: border-color 0.15s ease, transform 0.15s ease;
+}
+
+.opcion-servicio:hover,
+.opcion-servicio.elegida {
+	border-color: var(--salon-primario);
+}
+
+.opcion-servicio:active {
+	transform: scale(0.99);
+}
+
+/* Se arma el calendario con una cuadrícula de 7 columnas (lunes a domingo) */
+.calendario {
+	display: grid;
+	grid-template-columns: repeat(7, 1fr);
+	gap: 4px;
+	text-align: center;
+}
+
+.calendario-encabezado {
+	font-size: 0.75rem;
+	font-weight: 700;
+	color: var(--salon-texto-sec);
+	margin-bottom: 4px;
+}
+
+.calendario-mensaje {
+	grid-column: 1 / -1;
+}
+
+.dia {
+	aspect-ratio: 1;
+	min-height: 40px;
+	border: 0;
+	border-radius: 12px;
+	background: var(--salon-fondo-suave);
+	color: var(--salon-primario-hover);
+	font-weight: 700;
+	transition: background 0.15s ease, color 0.15s ease;
+}
+
+.dia:hover:not(:disabled),
+.dia.elegido {
+	background: var(--salon-primario);
+	color: #fff;
+}
+
+/* Se atenúan los días sin espacio, cerrados o fuera de rango */
+.dia:disabled {
+	background: transparent;
+	color: var(--salon-deshabilitado);
+	font-weight: 400;
+	text-decoration: line-through;
+	cursor: not-allowed;
+}
+
+.dia-hoy {
+	outline: 2px solid var(--salon-acento);
+	outline-offset: -2px;
+}
+
+.btn-mes {
+	width: 44px;
+	height: 44px;
+	border: 0;
+	border-radius: 50%;
+	background: var(--salon-fondo-suave);
+	color: var(--salon-primario-hover);
+}
+
+.btn-mes:disabled {
+	opacity: 0.35;
+}
+
+.muestra {
+	display: inline-block;
+	width: 12px;
+	height: 12px;
+	border-radius: 4px;
+	vertical-align: middle;
+}
+
+.muestra-libre {
+	background: var(--salon-fondo-suave);
+	border: 1px solid var(--salon-primario);
+}
+
+.muestra-ocupada {
+	background: var(--salon-deshabilitado);
+}
+
+/* Se muestran las horas como fichas en cuadrícula */
+.horas-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+	gap: 0.5rem;
+}
+
+.chip-hora {
+	min-height: 44px;
+	border: 2px solid var(--salon-primario);
+	border-radius: 999px;
+	background: #fff;
+	color: var(--salon-primario-hover);
+	font-weight: 700;
+	transition: background 0.15s ease, color 0.15s ease;
+}
+
+.chip-hora:hover {
+	background: var(--salon-primario);
+	color: #fff;
+}
+
+.resumen-reserva {
+	background: var(--salon-fondo-suave);
+	box-shadow: none;
+}
+
+/* Se usa un verde oscuro con buen contraste para el botón de WhatsApp */
+.btn-whatsapp {
+	--bs-btn-bg: #157347;
+	--bs-btn-border-color: #157347;
+	--bs-btn-color: #fff;
+	--bs-btn-hover-bg: #105c38;
+	--bs-btn-hover-border-color: #105c38;
+	--bs-btn-hover-color: #fff;
+	--bs-btn-active-bg: #105c38;
+	--bs-btn-active-color: #fff;
+}
+
+.icono-exito {
+	width: 72px;
+	height: 72px;
+	border-radius: 50%;
+	background: var(--salon-primario);
+	color: #fff;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 2.5rem;
+	animation: aparecer 0.4s ease-out;
+}
+
+@keyframes aparecer {
+	from {
+		transform: scale(0.6);
+		opacity: 0;
+	}
+	to {
+		transform: scale(1);
+		opacity: 1;
+	}
+}
+
+/* Se respetan las preferencias de quien pide menos movimiento */
+@media (prefers-reduced-motion: reduce) {
+	.icono-exito {
+		animation: none;
+	}
+}

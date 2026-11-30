@@ -10,6 +10,9 @@
 			<span class="h5 fw-bold text-primario mb-0"
 				th:text="'$' + ${#numbers.formatDecimal(s.precio, 1, 'COMMA', 2, 'POINT')}">$350.00</span>
 		</div>
+		<!-- Se abre la reserva con este servicio ya elegido (HU-11) -->
+		<a th:href="@{/reservar(servicioId=${s.id})}" class="btn btn-outline-primary btn-salon btn-sm mt-3 w-100"
+			style="min-height:44px">Reservar</a>
 	</div>
 </body>
 </html>
