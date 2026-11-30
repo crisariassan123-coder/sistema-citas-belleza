@@ -2,13 +2,7 @@
 <html xmlns:th="http://www.thymeleaf.org" lang="es">
 <head th:replace="~{fragments/head :: head('Servicios')}"></head>
 <body>
-	<header class="container py-3 d-flex align-items-center justify-content-between">
-		<a th:href="@{/}" class="d-flex align-items-center gap-2 text-decoration-none text-reset">
-			<span class="logo-salon">A</span>
-			<span class="fw-bold">Salón Aurora</span>
-		</a>
-		<a th:href="@{/}" class="small text-decoration-none">← Inicio</a>
-	</header>
+	<header th:replace="~{fragments/publico :: encabezado('servicios')}"></header>
 
 	<main class="container py-4">
 		<h1 class="mb-1">Nuestros servicios</h1>
@@ -24,5 +18,7 @@
 			</div>
 		</div>
 	</main>
+
+	<footer th:replace="~{fragments/publico :: pie}"></footer>
 </body>
 </html>
