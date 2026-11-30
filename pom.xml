@@ -112,6 +112,15 @@
 				<groupId>org.springframework.boot</groupId>
 				<artifactId>spring-boot-maven-plugin</artifactId>
 			</plugin>
+			<!-- Se limita la memoria de la JVM de pruebas y se usa solo el compilador rápido (C1):
+			     arranca antes y evita quedarse sin memoria en equipos con poca RAM -->
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-surefire-plugin</artifactId>
+				<configuration>
+					<argLine>-Xmx512m -XX:TieredStopAtLevel=1</argLine>
+				</configuration>
+			</plugin>
 		</plugins>
 	</build>
 
