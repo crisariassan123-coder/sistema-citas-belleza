@@ -63,7 +63,8 @@ public class Cita {
 	@Column(name = "creado_en", insertable = false, updatable = false)
 	private OffsetDateTime creadoEn;
 
-	@Column(name = "actualizado_en", insertable = false, updatable = false)
+	// Se deja que PostgreSQL ponga la fecha al crear; al cambiar de estado se actualiza desde Java
+	@Column(name = "actualizado_en", insertable = false)
 	private OffsetDateTime actualizadoEn;
 
 	protected Cita() {
@@ -77,6 +78,16 @@ public class Cita {
 		this.horaInicio = horaInicio;
 		this.horaFin = horaInicio.plusMinutes(servicio.getDuracionMin());
 		this.precio = servicio.getPrecio();
+	}
+
+	// Se cambia el estado solo si RN-12 lo permite; si no, se lanza una excepción con el motivo.
+	// Al cancelar, la cita deja de estar activa y la restricción citas_sin_empalmes libera su horario (RN-07)
+	public void cambiarEstado(EstadoCita nuevo) {
+		if (!estado.puedeCambiarA(nuevo)) {
+			throw new TransicionNoPermitidaException(estado, nuevo);
+		}
+		this.estado = nuevo;
+		this.actualizadoEn = OffsetDateTime.now();
 	}
 
 	public Long getId() {

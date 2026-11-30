@@ -10,6 +10,7 @@
 			</a>
 			<div class="d-flex align-items-center gap-1 flex-wrap">
 				<a th:href="@{/admin}" class="nav-admin" th:classappend="${activo == 'inicio'} ? 'activo'">Inicio</a>
+				<a th:href="@{/admin/agenda}" class="nav-admin" th:classappend="${activo == 'agenda'} ? 'activo'">Agenda</a>
 				<a th:href="@{/admin/servicios}" class="nav-admin" th:classappend="${activo == 'servicios'} ? 'activo'">Servicios</a>
 				<a th:href="@{/admin/horario}" class="nav-admin" th:classappend="${activo == 'horario'} ? 'activo'">Horario</a>
 				<a th:href="@{/admin/bloqueos}" class="nav-admin" th:classappend="${activo == 'bloqueos'} ? 'activo'">Días inhábiles</a>

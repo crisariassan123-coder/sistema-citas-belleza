@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head th:replace="~{fragments/head :: head('Agenda semanal')}"></head>
+<body>
+	<nav th:replace="~{fragments/admin :: nav('agenda')}"></nav>
+
+	<main class="container py-4">
+		<!-- Encabezado con navegación entre semanas -->
+		<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+			<div>
+				<h1 class="h2 mb-0">Semana</h1>
+				<p class="text-secundario mb-0">
+					<span th:text="${rango}">30 de noviembre al 6 de diciembre de 2026</span>
+					· <span th:text="${totalActivas}">5</span> citas activas
+				</p>
+			</div>
+			<div class="d-flex align-items-center gap-2">
+				<a th:href="@{/admin/agenda/semana(fecha=${semanaAnterior})}" class="btn-mes d-inline-flex align-items-center justify-content-center"
+					aria-label="Semana anterior"><i class="bi bi-chevron-left"></i></a>
+				<a th:href="@{/admin/agenda/semana}" class="btn btn-outline-primary btn-salon btn-sm" style="min-height:44px">Esta semana</a>
+				<a th:href="@{/admin/agenda/semana(fecha=${semanaSiguiente})}" class="btn-mes d-inline-flex align-items-center justify-content-center"
+					aria-label="Semana siguiente"><i class="bi bi-chevron-right"></i></a>
+			</div>
+		</div>
+
+		<!-- Se muestran los 7 días; cada uno abre su vista del día -->
+		<div class="semana-agenda">
+			<a th:each="d : ${dias}" th:href="@{/admin/agenda(fecha=${d.fecha})}"
+				class="tarjeta-salon tarjeta-enlace p-3 d-block text-decoration-none text-reset dia-semana"
+				th:classappend="${d.esHoy} ? 'es-hoy'">
+				<div class="d-flex align-items-baseline justify-content-between mb-2">
+					<span class="fw-bold" th:text="${d.nombre}">Lunes</span>
+					<span class="small text-secundario" th:text="${d.fechaCorta}">30 nov</span>
+				</div>
+				<div th:if="${#lists.isEmpty(d.citas)}" class="small text-secundario">Sin citas</div>
+				<ul class="list-unstyled mb-0 small">
+					<li th:each="c : ${d.citas}" class="d-flex gap-2 py-1"
+						th:classappend="${!c.estado.activa} ? 'text-secundario text-decoration-line-through'">
+						<span class="fw-semibold" th:text="${c.horaInicio}">10:00</span>
+						<span class="text-truncate" th:text="${c.clienta} + ' · ' + ${c.servicio}">Ana · Corte</span>
+					</li>
+				</ul>
+			</a>
+		</div>
+	</main>
+</body>
+</html>

@@ -582,3 +582,77 @@ h1, h2, .titulo-serif {
 		animation: none;
 	}
 }
+
+/* ===== Agenda de la dueña (HU-14, HU-15, HU-16) ===== */
+
+/* Se marca cada cita con una franja de color a la izquierda según su estado */
+.cita-agenda {
+	border-left: 6px solid var(--salon-deshabilitado);
+}
+
+.cita-agenda.estado-pendiente {
+	border-left-color: var(--salon-acento);
+}
+
+.cita-agenda.estado-confirmada {
+	border-left-color: var(--salon-primario);
+}
+
+.cita-agenda.estado-completada {
+	border-left-color: #157347;
+}
+
+.cita-agenda.estado-cancelada {
+	opacity: 0.6;
+}
+
+.hora-cita {
+	min-width: 56px;
+	padding: 0.25rem 0.5rem;
+	border-radius: 12px;
+	background: var(--salon-fondo-suave);
+	color: var(--salon-primario-hover);
+}
+
+.etiqueta-estado {
+	background: var(--salon-fondo-suave);
+	color: var(--salon-primario-hover);
+	font-weight: 600;
+}
+
+.estado-pendiente .etiqueta-estado {
+	background: #FBF1DF;
+	color: #6B4E1A;
+}
+
+.estado-completada .etiqueta-estado {
+	background: #E3F2E9;
+	color: #105c38;
+}
+
+.estado-cancelada .etiqueta-estado {
+	background: var(--salon-deshabilitado);
+	color: var(--salon-texto);
+}
+
+/* Se acomodan los 7 días en columnas en escritorio y en lista en el celular */
+.semana-agenda {
+	display: grid;
+	grid-template-columns: 1fr;
+	gap: 0.75rem;
+}
+
+@media (min-width: 992px) {
+	.semana-agenda {
+		grid-template-columns: repeat(7, 1fr);
+	}
+
+	.dia-semana {
+		min-height: 220px;
+	}
+}
+
+.dia-semana.es-hoy {
+	outline: 2px solid var(--salon-acento);
+	outline-offset: -2px;
+}
