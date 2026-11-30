@@ -118,7 +118,7 @@
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-surefire-plugin</artifactId>
 				<configuration>
-					<argLine>-Xmx512m -XX:TieredStopAtLevel=1</argLine>
+					<argLine>-Xmx512m -XX:TieredStopAtLevel=1 -XX:+UseSerialGC</argLine>
 				</configuration>
 			</plugin>
 		</plugins>

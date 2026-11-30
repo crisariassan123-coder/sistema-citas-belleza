@@ -4,6 +4,7 @@ import java.time.Clock;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
@@ -22,7 +23,8 @@ import com.cristianarias.salon.servicio.ServicioNoEncontradoException;
 import com.cristianarias.salon.servicio.ServicioService;
 
 /**
- * Calcula los horarios que una clienta puede reservar para un servicio en una fecha (HU-09).
+ * Calcula los horarios que una clienta puede reservar para un servicio en una fecha (HU-09)
+ * y el resumen de un mes para el calendario (HU-10).
  * Reúne los datos de la BD y delega el cálculo a CalculadoraHorarios.
  */
 @Service
@@ -49,17 +51,50 @@ public class DisponibilidadService {
 		this.clock = clock;
 	}
 
-	public Disponibilidad consultar(Long servicioId, LocalDate fecha) {
-		// Se trata un servicio desactivado como inexistente: la clienta no puede reservarlo
+	// Se trata un servicio desactivado como inexistente: la clienta no puede reservarlo
+	public Servicio obtenerServicioReservable(Long servicioId) {
 		Servicio servicio = servicioService.obtener(servicioId);
 		if (!servicio.isActivo()) {
 			throw new ServicioNoEncontradoException(servicioId);
 		}
-		int duracion = servicio.getDuracionMin();
+		return servicio;
+	}
+
+	public Disponibilidad consultar(Long servicioId, LocalDate fecha) {
+		Servicio servicio = obtenerServicioReservable(servicioId);
+		return calcular(servicio, configuracionRepository.obtener(), LocalDateTime.now(clock), fecha);
+	}
+
+	// Se resume cada día del mes en "disponible o no" y su motivo, para pintar el calendario (HU-10).
+	// El servicio, la configuración y la hora actual se leen una sola vez para todo el mes
+	public List<DiaCalendario> consultarMes(Long servicioId, YearMonth mes) {
+		Servicio servicio = obtenerServicioReservable(servicioId);
 		Configuracion config = configuracionRepository.obtener();
 		LocalDateTime ahora = LocalDateTime.now(clock);
 
-		// 1. Se valida que la fecha esté dentro de la ventana de reserva (RN-06)
+		List<DiaCalendario> dias = new ArrayList<>();
+		for (int dia = 1; dia <= mes.lengthOfMonth(); dia++) {
+			Disponibilidad disponibilidad = calcular(servicio, config, ahora, mes.atDay(dia));
+			dias.add(new DiaCalendario(disponibilidad.fecha(), !disponibilidad.horarios().isEmpty(),
+					disponibilidad.motivo()));
+		}
+		return dias;
+	}
+
+	public LocalDate hoy() {
+		return LocalDate.now(clock);
+	}
+
+	public LocalDate ultimoDiaReservable() {
+		return hoy().plusDays(configuracionRepository.obtener().getDiasMaxReserva());
+	}
+
+	private Disponibilidad calcular(Servicio servicio, Configuracion config, LocalDateTime ahora, LocalDate fecha) {
+		Long servicioId = servicio.getId();
+		int duracion = servicio.getDuracionMin();
+
+		// 1. Se valida que la fecha esté dentro de la ventana de reserva (RN-06).
+		//    Se revisa antes que nada para no consultar la BD en días fuera de rango
 		LocalDate hoy = ahora.toLocalDate();
 		if (fecha.isBefore(hoy) || fecha.isAfter(hoy.plusDays(config.getDiasMaxReserva()))) {
 			return Disponibilidad.sinHorarios(fecha, servicioId, duracion, MotivoSinHorarios.FUERA_DE_RANGO);

@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head th:replace="~{fragments/head :: head('Agenda tu cita')}"></head>
+<body>
+	<header class="container py-3 d-flex align-items-center justify-content-between">
+		<a th:href="@{/}" class="d-flex align-items-center gap-2 text-decoration-none text-reset">
+			<span class="logo-salon">A</span>
+			<span class="fw-bold">Salón Aurora</span>
+		</a>
+		<a th:href="@{/}" class="small text-decoration-none">← Inicio</a>
+	</header>
+
+	<main class="container pb-5 contenedor-reserva">
+		<h1 class="h2 mb-3">Agenda tu cita</h1>
+
+		<!-- Indicador de progreso de los 4 pasos (RF-05) -->
+		<ol class="pasos-reserva mb-4" aria-label="Progreso de la reserva">
+			<li class="paso-item" data-paso="1"><span class="paso-num">1</span><span class="paso-txt">Servicio</span></li>
+			<li class="paso-item" data-paso="2"><span class="paso-num">2</span><span class="paso-txt">Día</span></li>
+			<li class="paso-item" data-paso="3"><span class="paso-num">3</span><span class="paso-txt">Hora</span></li>
+			<li class="paso-item" data-paso="4"><span class="paso-num">4</span><span class="paso-txt">Tus datos</span></li>
+		</ol>
+
+		<!-- Se avisa cuando el horario se ocupó mientras la clienta llenaba sus datos (RN-13) -->
+		<div th:if="${error}" class="alert alert-aviso d-flex gap-2 align-items-center" role="alert">
+			<i class="bi bi-exclamation-triangle"></i><span th:text="${error}">Error</span>
+		</div>
+
+		<!-- Se envía un solo formulario al final; los pasos 1 a 3 llenan los campos ocultos -->
+		<form id="form-reserva" th:action="@{/reservar}" th:object="${form}" method="post" novalidate
+			th:data-api="@{/api/disponibilidad}" th:data-errores="${#fields.hasAnyErrors()}"
+			th:data-hoy="${hoy}" th:data-ultimo="${ultimoDia}">
+			<input type="hidden" th:field="*{servicioId}">
+			<input type="hidden" th:field="*{fecha}">
+			<input type="hidden" th:field="*{hora}">
+
+			<!-- Paso 1: servicio -->
+			<section class="paso" data-paso="1">
+				<h2 class="h5 mb-3">¿Qué servicio quieres?</h2>
+				<div th:if="${#lists.isEmpty(servicios)}" class="tarjeta-salon p-4 text-center text-secundario">
+					Por ahora no hay servicios disponibles. ¡Vuelve pronto!
+				</div>
+				<div class="d-grid gap-2">
+					<button type="button" class="opcion-servicio tarjeta-salon" th:each="s : ${servicios}"
+						th:data-id="${s.id}" th:data-nombre="${s.nombre}" th:data-duracion="${s.duracionMin}"
+						th:data-precio="'$' + ${#numbers.formatDecimal(s.precio, 1, 'COMMA', 2, 'POINT')}">
+						<span class="flex-grow-1 text-start">
+							<span class="fw-bold d-block" th:text="${s.nombre}">Corte y peinado</span>
+							<span class="small text-secundario d-block" th:if="${s.descripcion}" th:text="${s.descripcion}">Descripción</span>
+							<span class="small text-secundario"><i class="bi bi-clock me-1"></i><span th:text="${s.duracionMin} + ' min'">60 min</span></span>
+						</span>
+						<span class="fw-bold text-primario" th:text="'$' + ${#numbers.formatDecimal(s.precio, 1, 'COMMA', 2, 'POINT')}">$350.00</span>
+					</button>
+				</div>
+			</section>
+
+			<!-- Paso 2: día (HU-10) -->
+			<section class="paso" data-paso="2" hidden>
+				<h2 class="h5 mb-1">Elige el día</h2>
+				<p class="small text-secundario mb-3" id="servicio-elegido"></p>
+				<div class="tarjeta-salon p-3">
+					<div class="d-flex align-items-center justify-content-between mb-2">
+						<button type="button" class="btn-mes" id="mes-anterior" aria-label="Mes anterior"><i class="bi bi-chevron-left"></i></button>
+						<span class="fw-bold text-capitalize" id="titulo-mes" aria-live="polite">Mes</span>
+						<button type="button" class="btn-mes" id="mes-siguiente" aria-label="Mes siguiente"><i class="bi bi-chevron-right"></i></button>
+					</div>
+					<div class="calendario calendario-encabezado" aria-hidden="true">
+						<span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span>
+					</div>
+					<div class="calendario" id="calendario"></div>
+					<div class="d-flex gap-3 small text-secundario mt-3">
+						<span><span class="muestra muestra-libre"></span> Con espacio</span>
+						<span><span class="muestra muestra-ocupada"></span> Sin espacio o cerrado</span>
+					</div>
+				</div>
+				<button type="button" class="btn btn-link px-0 mt-2" data-ir="1">← Cambiar servicio</button>
+			</section>
+
+			<!-- Paso 3: hora -->
+			<section class="paso" data-paso="3" hidden>
+				<h2 class="h5 mb-1">Elige la hora</h2>
+				<p class="small text-secundario mb-3" id="dia-elegido"></p>
+				<div id="horas" aria-live="polite"></div>
+				<button type="button" class="btn btn-link px-0 mt-2" data-ir="2">← Cambiar día</button>
+			</section>
+
+			<!-- Paso 4: datos de la clienta (HU-11) -->
+			<section class="paso" data-paso="4" hidden>
+				<h2 class="h5 mb-3">Tus datos</h2>
+
+				<div class="tarjeta-salon p-3 mb-3 resumen-reserva" id="resumen"></div>
+
+				<!-- Se muestran aquí los errores de servicio, día u hora que detecte el servidor -->
+				<div th:if="${#fields.hasErrors('servicioId') or #fields.hasErrors('fecha') or #fields.hasErrors('hora')}"
+					class="alert alert-aviso small" role="alert">
+					<div th:each="campo : ${ {'servicioId', 'fecha', 'hora'} }" th:if="${#fields.hasErrors(campo)}"
+						th:errors="*{__${campo}__}">Error</div>
+				</div>
+
+				<div class="mb-3">
+					<label for="nombre" class="form-label fw-semibold small">Nombre</label>
+					<input type="text" th:field="*{nombre}" class="form-control" maxlength="100" autocomplete="given-name"
+						th:classappend="${#fields.hasErrors('nombre')} ? 'is-invalid'" placeholder="¿Cómo te llamas?">
+					<div class="invalid-feedback" th:errors="*{nombre}">Error</div>
+				</div>
+				<div class="mb-4">
+					<label for="telefono" class="form-label fw-semibold small">WhatsApp</label>
+					<input type="tel" th:field="*{telefono}" class="form-control" maxlength="14" inputmode="numeric"
+						autocomplete="tel-national" th:classappend="${#fields.hasErrors('telefono')} ? 'is-invalid'"
+						placeholder="10 dígitos, ej. 7221234567">
+					<div class="invalid-feedback" th:errors="*{telefono}">Error</div>
+					<div class="form-text">Solo lo usamos para confirmar o recordarte tu cita.</div>
+				</div>
+
+				<button type="submit" class="btn btn-primary btn-salon w-100">
+					<i class="bi bi-calendar-check me-1"></i>Confirmar cita
+				</button>
+				<button type="button" class="btn btn-link px-0 mt-2" data-ir="3">← Cambiar hora</button>
+			</section>
+		</form>
+	</main>
+
+	<script th:src="@{/js/reservar.js}"></script>
+</body>
+</html>

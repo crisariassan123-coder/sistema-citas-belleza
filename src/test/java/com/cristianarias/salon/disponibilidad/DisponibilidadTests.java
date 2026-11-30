@@ -8,19 +8,14 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import java.time.Clock;
 import java.time.LocalDate;
 import java.time.LocalTime;
-import java.time.ZoneId;
-import java.time.ZonedDateTime;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.context.TestConfiguration;
-import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Primary;
+import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers;
 import org.springframework.test.web.servlet.MockMvc;
@@ -32,32 +27,23 @@ import org.springframework.web.context.WebApplicationContext;
 import com.cristianarias.salon.bloqueo.Bloqueo;
 import com.cristianarias.salon.bloqueo.BloqueoRepository;
 import com.cristianarias.salon.bloqueo.TipoBloqueo;
+import com.cristianarias.salon.soporte.RelojDePrueba;
 
 /**
  * Pruebas de HU-09 a través del endpoint, con la BD real.
- * Se fija el reloj en el martes 1 de diciembre de 2026 a las 11:05 (hora de Toluca)
- * para que los resultados no dependan del día en que se ejecutan.
+ * Se usa el reloj fijo de RelojDePrueba (martes 1 de diciembre de 2026, 11:05) para que
+ * los resultados no dependan del día en que se ejecutan.
  * Horario de la migración V1: lunes a viernes 10:00-19:00, sábado 09:00-15:00, domingo libre.
  */
 @SpringBootTest
+@Import(RelojDePrueba.class)
 @Transactional
 class DisponibilidadTests {
 
-	private static final ZoneId ZONA = ZoneId.of("America/Mexico_City");
-	private static final LocalDate HOY = LocalDate.of(2026, 12, 1); // martes
+	private static final LocalDate HOY = RelojDePrueba.HOY;
 	private static final LocalDate MIERCOLES = LocalDate.of(2026, 12, 2);
 	private static final LocalDate SABADO = LocalDate.of(2026, 12, 5);
 	private static final LocalDate DOMINGO = LocalDate.of(2026, 12, 6);
-
-	// Se reemplaza el reloj real por uno fijo solo en estas pruebas
-	@TestConfiguration
-	static class RelojFijo {
-		@Bean
-		@Primary
-		Clock relojDePrueba() {
-			return Clock.fixed(ZonedDateTime.of(HOY, LocalTime.of(11, 5), ZONA).toInstant(), ZONA);
-		}
-	}
 
 	@Autowired
 	private WebApplicationContext context;
@@ -79,25 +65,8 @@ class DisponibilidadTests {
 		mvc = MockMvcBuilders.webAppContextSetup(context)
 				.apply(SecurityMockMvcConfigurers.springSecurity())
 				.build();
-		fijarHorarioSemanal();
+		RelojDePrueba.restaurarDatosBase(jdbc);
 		servicioId = crearServicio(60, true);
-	}
-
-	// Se fija el horario de la migración V1 para no depender de los cambios hechos desde el panel
-	// en la BD local; como la prueba es transaccional, al terminar se revierte
-	private void fijarHorarioSemanal() {
-		jdbc.update("""
-				UPDATE horario_semanal SET
-				  laborable   = dia_semana <> 7,
-				  hora_inicio = CASE WHEN dia_semana = 7 THEN NULL
-				                     WHEN dia_semana = 6 THEN TIME '09:00' ELSE TIME '10:00' END,
-				  hora_fin    = CASE WHEN dia_semana = 7 THEN NULL
-				                     WHEN dia_semana = 6 THEN TIME '15:00' ELSE TIME '19:00' END
-				""");
-		jdbc.update("""
-				UPDATE configuracion SET anticipacion_min_horas = 2, intervalo_min = 15, dias_max_reserva = 60
-				WHERE id = 1
-				""");
 	}
 
 	private Long crearServicio(int duracion, boolean activo) {
@@ -236,5 +205,53 @@ class DisponibilidadTests {
 	@Test
 	void faltanParametrosResponde400() throws Exception {
 		mvc.perform(get("/api/disponibilidad").param("servicioId", "1")).andExpect(status().isBadRequest());
+	}
+
+	// --- Calendario mensual (HU-10) ---
+
+	@Test
+	void elCalendarioDelMesMarcaCadaDia() throws Exception {
+		mvc.perform(get("/api/disponibilidad/mes")
+				.param("servicioId", String.valueOf(servicioId))
+				.param("anio", "2026")
+				.param("mes", "12"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$", hasSize(31)))
+				// 1 de diciembre es hoy: quedan horarios después de la anticipación
+				.andExpect(jsonPath("$[0].fecha").value("2026-12-01"))
+				.andExpect(jsonPath("$[0].disponible").value(true))
+				// 2 de diciembre (miércoles) está libre
+				.andExpect(jsonPath("$[1].disponible").value(true))
+				.andExpect(jsonPath("$[1].motivo").isEmpty())
+				// 6 de diciembre es domingo
+				.andExpect(jsonPath("$[5].disponible").value(false))
+				.andExpect(jsonPath("$[5].motivo").value("DIA_NO_LABORABLE"));
+	}
+
+	@Test
+	void elCalendarioMarcaLosDiasBloqueadosYPasados() throws Exception {
+		bloqueoRepository.save(new Bloqueo(TipoBloqueo.DIA, MIERCOLES, MIERCOLES, null, null, null));
+
+		mvc.perform(get("/api/disponibilidad/mes")
+				.param("servicioId", String.valueOf(servicioId))
+				.param("anio", "2026")
+				.param("mes", "11"))
+				.andExpect(jsonPath("$", hasSize(30)))
+				.andExpect(jsonPath("$[29].motivo").value("FUERA_DE_RANGO"));
+
+		mvc.perform(get("/api/disponibilidad/mes")
+				.param("servicioId", String.valueOf(servicioId))
+				.param("anio", "2026")
+				.param("mes", "12"))
+				.andExpect(jsonPath("$[1].motivo").value("DIA_BLOQUEADO"));
+	}
+
+	@Test
+	void unMesInvalidoResponde400() throws Exception {
+		mvc.perform(get("/api/disponibilidad/mes")
+				.param("servicioId", String.valueOf(servicioId))
+				.param("anio", "2026")
+				.param("mes", "13"))
+				.andExpect(status().isBadRequest());
 	}
 }
