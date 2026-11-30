@@ -46,6 +46,10 @@ h1, h2, .titulo-serif {
 	--bs-btn-hover-border-color: var(--salon-primario);
 	--bs-btn-active-bg: var(--salon-primario-hover);
 	--bs-btn-focus-shadow-rgb: 168, 77, 112;
+	/* Se usa la paleta del salón también cuando el botón está desactivado (antes salía azul de Bootstrap) */
+	--bs-btn-disabled-color: var(--salon-primario);
+	--bs-btn-disabled-border-color: var(--salon-primario);
+	--bs-btn-disabled-bg: var(--salon-fondo-suave);
 }
 
 /* Se aplican botones en forma de píldora con altura táctil cómoda */

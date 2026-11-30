@@ -1,0 +1,12 @@
+# Se excluye lo que no hace falta para compilar la imagen; además .env nunca debe
+# terminar dentro de una imagen, porque contiene contraseñas
+target/
+.git/
+.github/
+.vscode/
+.idea/
+docs/
+*.log
+.env
+.env.*
+!.env.example
