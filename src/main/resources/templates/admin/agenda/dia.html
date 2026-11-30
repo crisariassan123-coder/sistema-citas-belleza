@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head th:replace="~{fragments/head :: head('Agenda')}"></head>
+<body>
+	<nav th:replace="~{fragments/admin :: nav('agenda')}"></nav>
+
+	<main class="container py-4">
+		<!-- Encabezado con navegación entre días -->
+		<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+			<div>
+				<h1 class="h2 mb-0">Agenda</h1>
+				<p class="text-secundario mb-0">
+					<span th:text="${dia.titulo}">Martes 1 de diciembre de 2026</span>
+					<span th:if="${dia.esHoy}" class="badge rounded-pill etiqueta-tipo ms-1">Hoy</span>
+				</p>
+			</div>
+			<div class="d-flex align-items-center gap-2">
+				<a th:href="@{/admin/agenda(fecha=${dia.anterior})}" class="btn-mes d-inline-flex align-items-center justify-content-center"
+					aria-label="Día anterior"><i class="bi bi-chevron-left"></i></a>
+				<a th:href="@{/admin/agenda}" class="btn btn-outline-primary btn-salon btn-sm" style="min-height:44px"
+					th:classappend="${dia.esHoy} ? 'disabled'">Hoy</a>
+				<a th:href="@{/admin/agenda(fecha=${dia.siguiente})}" class="btn-mes d-inline-flex align-items-center justify-content-center"
+					aria-label="Día siguiente"><i class="bi bi-chevron-right"></i></a>
+				<a th:href="@{/admin/agenda/semana(fecha=${dia.fecha})}" class="btn btn-light btn-salon btn-sm ms-1" style="min-height:44px">
+					<i class="bi bi-calendar-week me-1"></i>Semana
+				</a>
+			</div>
+		</div>
+
+		<div th:if="${mensaje}" class="alert alert-salon d-flex gap-2 align-items-center" role="status">
+			<i class="bi bi-check-circle"></i><span th:text="${mensaje}">Mensaje</span>
+		</div>
+		<div th:if="${error}" class="alert alert-aviso d-flex gap-2 align-items-center" role="alert">
+			<i class="bi bi-exclamation-triangle"></i><span th:text="${error}">Error</span>
+		</div>
+
+		<!-- Totales del día -->
+		<div class="row g-2 mb-3">
+			<div class="col-6 col-md-3">
+				<div class="tarjeta-salon p-3 h-100">
+					<div class="small text-secundario">Citas activas</div>
+					<div class="h3 mb-0 fw-bold text-primario" th:text="${dia.activas}">3</div>
+				</div>
+			</div>
+			<div class="col-6 col-md-3">
+				<div class="tarjeta-salon p-3 h-100">
+					<div class="small text-secundario">Ingreso estimado</div>
+					<div class="h3 mb-0 fw-bold" th:text="${dia.ingresoTexto}">$1,200.00</div>
+				</div>
+			</div>
+		</div>
+
+		<!-- Bloqueos del día: se muestran para que la dueña recuerde que no atiende -->
+		<div th:each="b : ${dia.bloqueos}" class="alert alert-aviso d-flex gap-2 align-items-center">
+			<i class="bi" th:classappend="${b.tipo.icono}"></i>
+			<span>
+				<strong th:text="${b.tipo.nombre}">Unas horas</strong> ·
+				<span th:text="${b.horasTexto}">13:00 a 15:00</span>
+				<span th:if="${b.motivo}" th:text="' · ' + ${b.motivo}"> · Motivo</span>
+			</span>
+		</div>
+
+		<div th:if="${#lists.isEmpty(dia.citas)}" class="tarjeta-salon p-4 text-center text-secundario">
+			<i class="bi bi-calendar2-heart fs-2"></i>
+			<p class="mb-0 mt-2">No hay citas este día.</p>
+		</div>
+
+		<!-- Citas del día en orden de hora -->
+		<div class="d-grid gap-3">
+			<article th:each="c : ${dia.citas}" class="tarjeta-salon p-3 cita-agenda"
+				th:classappend="'estado-' + ${#strings.toLowerCase(c.estado.name())}">
+				<div class="d-flex flex-wrap gap-3 align-items-start">
+					<div class="hora-cita text-center">
+						<div class="fw-bold" th:text="${c.horaInicio}">10:00</div>
+						<div class="small text-secundario" th:text="${c.horaFin}">11:00</div>
+					</div>
+					<div class="flex-grow-1">
+						<div class="d-flex flex-wrap align-items-center gap-2">
+							<span class="fw-bold" th:text="${c.clienta}">Ana López</span>
+							<span class="badge rounded-pill etiqueta-estado" th:text="${c.estado.nombre}">Pendiente</span>
+						</div>
+						<div class="small text-secundario">
+							<span th:text="${c.servicio}">Corte y peinado</span> ·
+							<span th:text="${c.precio}">$350.00</span> ·
+							<span th:text="${c.telefono}">7221234567</span>
+						</div>
+					</div>
+				</div>
+
+				<div class="d-flex flex-wrap gap-2 mt-3">
+					<!-- Se escribe a la clienta con un mensaje según el estado de la cita (HU-16) -->
+					<a th:href="${c.enlaceWhatsapp}" target="_blank" rel="noopener" class="btn btn-whatsapp btn-salon btn-sm"
+						style="min-height:44px">
+						<i class="bi bi-whatsapp me-1"></i>WhatsApp
+					</a>
+					<!-- Se muestran solo los cambios de estado que permite RN-12 (HU-15) -->
+					<th:block th:each="accion : ${c.acciones}">
+						<form th:if="${accion.name() != 'CANCELADA'}" th:action="@{/admin/agenda/citas/{id}/estado(id=${c.id})}"
+							method="post" class="m-0">
+							<input type="hidden" name="estado" th:value="${accion}">
+							<input type="hidden" name="fecha" th:value="${dia.fecha}">
+							<button type="submit" class="btn btn-primary btn-salon btn-sm" style="min-height:44px"
+								th:text="${accion.accion}">Confirmar</button>
+						</form>
+						<!-- Se pide confirmación antes de cancelar -->
+						<form th:if="${accion.name() == 'CANCELADA'}" th:action="@{/admin/agenda/citas/{id}/estado(id=${c.id})}"
+							method="post" class="m-0" onsubmit="return confirm('¿Cancelar esta cita? El horario quedará libre.');">
+							<input type="hidden" name="estado" th:value="${accion}">
+							<input type="hidden" name="fecha" th:value="${dia.fecha}">
+							<button type="submit" class="btn btn-light btn-salon btn-sm" style="min-height:44px"
+								th:text="${accion.accion}">Cancelar</button>
+						</form>
+					</th:block>
+				</div>
+			</article>
+		</div>
+	</main>
+</body>
+</html>
