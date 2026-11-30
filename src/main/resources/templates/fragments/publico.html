@@ -5,8 +5,8 @@
 	<header th:fragment="encabezado(activo)" class="encabezado-publico">
 		<div class="container py-3 d-flex align-items-center justify-content-between gap-2">
 			<a th:href="@{/}" class="d-flex align-items-center gap-2 text-decoration-none text-reset">
-				<span class="logo-salon">S</span>
-				<span class="fw-bold">Salón de Belleza</span>
+				<span class="logo-salon" th:text="${#strings.isEmpty(nombreSalon)} ? 'S' : ${#strings.toUpperCase(#strings.substring(nombreSalon, 0, 1))}">S</span>
+				<span class="fw-bold" th:text="${nombreSalon}">Salón de Belleza</span>
 			</a>
 			<nav class="d-flex align-items-center gap-1" aria-label="Principal">
 				<a th:href="@{/servicios}" class="nav-admin d-none d-sm-inline"
