@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<body>
+	<!-- Se comparte el encabezado del sitio público; "activo" marca la sección actual -->
+	<header th:fragment="encabezado(activo)" class="encabezado-publico">
+		<div class="container py-3 d-flex align-items-center justify-content-between gap-2">
+			<a th:href="@{/}" class="d-flex align-items-center gap-2 text-decoration-none text-reset">
+				<span class="logo-salon">S</span>
+				<span class="fw-bold">Salón de Belleza</span>
+			</a>
+			<nav class="d-flex align-items-center gap-1" aria-label="Principal">
+				<a th:href="@{/servicios}" class="nav-admin d-none d-sm-inline"
+					th:classappend="${activo == 'servicios'} ? 'activo'">Servicios</a>
+				<a th:href="@{/reservar}" class="btn btn-primary btn-salon btn-sm d-inline-flex align-items-center"
+					style="min-height:44px">Agendar</a>
+			</nav>
+		</div>
+	</header>
+
+	<!-- Se comparte el pie de página; necesita el atributo "salon" (InfoSalon) en el modelo -->
+	<footer th:fragment="pie" class="pie-publico mt-5">
+		<div class="container py-4 d-flex flex-wrap align-items-center justify-content-between gap-3 small">
+			<div>
+				<div class="fw-bold" th:text="${salon.nombre}">Salón de Belleza</div>
+				<div class="text-secundario" th:if="${salon.direccion}" th:text="${salon.direccion}">Toluca, Estado de México</div>
+			</div>
+			<div class="d-flex align-items-center gap-3">
+				<a th:href="${salon.enlaceWhatsapp}" target="_blank" rel="noopener" class="text-decoration-none">
+					<i class="bi bi-whatsapp me-1"></i>WhatsApp
+				</a>
+				<a th:href="@{/login}" class="text-decoration-none text-secundario">Acceso para la dueña</a>
+			</div>
+		</div>
+	</footer>
+</body>
+</html>

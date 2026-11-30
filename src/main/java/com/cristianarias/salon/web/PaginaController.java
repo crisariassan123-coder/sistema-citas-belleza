@@ -1,11 +1,18 @@
 package com.cristianarias.salon.web;
 
 import java.security.Principal;
+import java.time.Clock;
+import java.time.DayOfWeek;
+import java.time.LocalDate;
+import java.util.List;
 
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 
+import com.cristianarias.salon.configuracion.ConfiguracionRepository;
+import com.cristianarias.salon.horario.HorarioSemanal;
+import com.cristianarias.salon.horario.HorarioService;
 import com.cristianarias.salon.servicio.ServicioService;
 
 /**
@@ -18,16 +25,31 @@ public class PaginaController {
 	private static final int SERVICIOS_DESTACADOS = 3;
 
 	private final ServicioService servicioService;
+	private final HorarioService horarioService;
+	private final ConfiguracionRepository configuracionRepository;
+	private final Clock clock;
 
-	public PaginaController(ServicioService servicioService) {
+	public PaginaController(ServicioService servicioService, HorarioService horarioService,
+			ConfiguracionRepository configuracionRepository, Clock clock) {
 		this.servicioService = servicioService;
+		this.horarioService = horarioService;
+		this.configuracionRepository = configuracionRepository;
+		this.clock = clock;
 	}
 
+	// Página de inicio (HU-13): portada, cómo reservar, servicios, horario y ubicación
 	@GetMapping("/")
 	public String inicio(Model model) {
 		model.addAttribute("servicios", servicioService.listarActivos().stream()
 				.limit(SERVICIOS_DESTACADOS)
 				.toList());
+
+		// Se toma el día de hoy en la zona del salón para resaltarlo en el horario
+		DayOfWeek hoy = LocalDate.now(clock).getDayOfWeek();
+		List<HorarioSemanal> semana = horarioService.obtenerSemana();
+		model.addAttribute("horario", HorarioResumido.agrupar(semana, hoy));
+		model.addAttribute("horarioHoy", HorarioResumido.textoDeHoy(semana, hoy));
+		model.addAttribute("salon", InfoSalon.desde(configuracionRepository.obtener()));
 		return "index";
 	}
 
@@ -35,6 +57,7 @@ public class PaginaController {
 	@GetMapping("/servicios")
 	public String servicios(Model model) {
 		model.addAttribute("servicios", servicioService.listarActivos());
+		model.addAttribute("salon", InfoSalon.desde(configuracionRepository.obtener()));
 		return "servicios";
 	}
 

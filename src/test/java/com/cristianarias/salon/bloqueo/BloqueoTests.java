@@ -28,6 +28,8 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.context.WebApplicationContext;
 
+import com.cristianarias.salon.soporte.RelojDePrueba;
+
 /**
  * Pruebas de HU-06, HU-07 y HU-08 (bloqueos de agenda).
  * Cada prueba se revierte al terminar, así que no deja datos en la BD.
@@ -58,6 +60,8 @@ class BloqueoTests {
 				.apply(SecurityMockMvcConfigurers.springSecurity())
 				.build();
 		hoy = LocalDate.now(clock);
+		// Se parte de una agenda vacía para no contar citas o bloqueos creados a mano en la BD local
+		RelojDePrueba.vaciarAgenda(jdbc);
 	}
 
 	// Se arma la petición de la dueña con sesión y token CSRF

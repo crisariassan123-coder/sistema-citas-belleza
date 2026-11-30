@@ -30,12 +30,13 @@ public class RelojDePrueba {
 	}
 
 	/**
-	 * Se deja el horario y la configuración como en la migración V1, para no depender de los cambios
-	 * hechos desde el panel en la BD local. Debe llamarse dentro de una prueba transaccional
-	 * para que se revierta al terminar.
+	 * Se deja la BD como recién creada: sin citas, clientas ni bloqueos, y con el horario y la
+	 * configuración de la migración V1. Así las pruebas no dependen de lo que se haya probado a mano
+	 * en la BD local. Debe llamarse dentro de una prueba transaccional para que se revierta al terminar.
 	 * Horario: lunes a viernes 10:00-19:00, sábado 09:00-15:00, domingo libre.
 	 */
 	public static void restaurarDatosBase(JdbcTemplate jdbc) {
+		vaciarAgenda(jdbc);
 		jdbc.update("""
 				UPDATE horario_semanal SET
 				  laborable   = dia_semana <> 7,
@@ -46,8 +47,15 @@ public class RelojDePrueba {
 				""");
 		jdbc.update("""
 				UPDATE configuracion SET anticipacion_min_horas = 2, intervalo_min = 15, dias_max_reserva = 60,
-				  nombre_salon = 'Salón Aurora', whatsapp = '7220000000'
+				  nombre_salon = 'Salón de Belleza', whatsapp = '7220000000'
 				WHERE id = 1
 				""");
+	}
+
+	// Se borran primero las citas porque hacen referencia a las clientas (llave foránea)
+	public static void vaciarAgenda(JdbcTemplate jdbc) {
+		jdbc.update("DELETE FROM citas");
+		jdbc.update("DELETE FROM clientas");
+		jdbc.update("DELETE FROM bloqueos");
 	}
 }
