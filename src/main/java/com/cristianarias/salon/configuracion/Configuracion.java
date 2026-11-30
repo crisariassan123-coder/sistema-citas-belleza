@@ -10,7 +10,7 @@ import jakarta.persistence.Table;
 
 /**
  * Datos generales del salón. La tabla tiene una sola fila (id = 1), creada en la migración V1.
- * Por ahora solo se lee; la pantalla para editarla corresponde a HU-17.
+ * La dueña la edita desde el panel (HU-17).
  */
 @Entity
 @Table(name = "configuracion")
@@ -46,6 +46,17 @@ public class Configuracion {
 	private Integer diasMaxReserva;
 
 	protected Configuracion() {
+	}
+
+	// Se actualizan todos los datos en un solo paso desde el formulario del panel
+	public void actualizar(String nombreSalon, String whatsapp, String direccion, Integer anticipacionMinHoras,
+			Integer intervaloMin, Integer diasMaxReserva) {
+		this.nombreSalon = nombreSalon;
+		this.whatsapp = whatsapp;
+		this.direccion = direccion;
+		this.anticipacionMinHoras = anticipacionMinHoras;
+		this.intervaloMin = intervaloMin;
+		this.diasMaxReserva = diasMaxReserva;
 	}
 
 	public Short getId() {

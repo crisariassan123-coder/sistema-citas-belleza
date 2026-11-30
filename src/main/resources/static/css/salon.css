@@ -656,3 +656,17 @@ h1, h2, .titulo-serif {
 	outline: 2px solid var(--salon-acento);
 	outline-offset: -2px;
 }
+
+/* ===== Configuración del salón (HU-17) ===== */
+
+/* Se muestra una vista previa del encabezado del sitio con el nombre que se escribe */
+.vista-previa-nombre {
+	padding: 0.75rem 1rem;
+	border-radius: 12px;
+	background: var(--salon-fondo);
+	border: 1px dashed var(--salon-deshabilitado);
+}
+
+.form-select.form-control {
+	padding-right: 2.25rem;
+}
