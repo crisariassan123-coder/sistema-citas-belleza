@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head th:replace="~{fragments/head :: head('Cita agendada')}"></head>
+<body>
+	<header class="container py-3 d-flex align-items-center justify-content-between">
+		<a th:href="@{/}" class="d-flex align-items-center gap-2 text-decoration-none text-reset">
+			<span class="logo-salon" th:text="${#strings.isEmpty(nombreSalon)} ? 'S' : ${#strings.toUpperCase(#strings.substring(nombreSalon, 0, 1))}">S</span>
+			<span class="fw-bold" th:text="${nombreSalon}">Salón de Belleza</span>
+		</a>
+	</header>
+
+	<!-- Confirmación de la cita recién agendada (HU-12) -->
+	<main class="container pb-5 contenedor-reserva text-center">
+		<div class="icono-exito mx-auto mb-3" aria-hidden="true"><i class="bi bi-check-lg"></i></div>
+		<h1 class="h2 mb-1">¡Tu cita está agendada!</h1>
+		<p class="text-secundario mb-4">Te esperamos, <span th:text="${cita.nombre}">Ana</span>. Guarda estos datos.</p>
+
+		<div class="tarjeta-salon p-4 text-start mb-4 resumen-reserva">
+			<div class="d-flex align-items-center gap-2 py-1">
+				<i class="bi bi-scissors text-primario"></i><span class="fw-bold" th:text="${cita.servicio}">Corte y peinado</span>
+			</div>
+			<div class="d-flex align-items-center gap-2 py-1">
+				<i class="bi bi-calendar-event text-primario"></i><span th:text="${cita.fecha}">Miércoles 2 de diciembre de 2026</span>
+			</div>
+			<div class="d-flex align-items-center gap-2 py-1">
+				<i class="bi bi-clock text-primario"></i><span th:text="${cita.hora}">10:00</span>
+			</div>
+			<div class="d-flex align-items-center gap-2 py-1">
+				<i class="bi bi-cash-coin text-primario"></i><span th:text="${cita.precio}">$350.00</span>
+				<span class="small text-secundario">· se paga en el salón</span>
+			</div>
+		</div>
+
+		<!-- Se abre WhatsApp con el resumen ya escrito para enviárselo a la dueña -->
+		<a th:href="${cita.enlaceWhatsapp}" target="_blank" rel="noopener" class="btn btn-whatsapp btn-salon w-100 mb-2">
+			<i class="bi bi-whatsapp me-1"></i>Enviar resumen por WhatsApp
+		</a>
+		<p class="small text-secundario mb-4">Así la dueña recibe tu cita y te puede confirmar.</p>
+
+		<a th:href="@{/}" class="btn btn-link">Volver al inicio</a>
+	</main>
+</body>
+</html>

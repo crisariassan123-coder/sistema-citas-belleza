@@ -1,0 +1,672 @@
+/* Se definen los tokens de diseño tomados de la guía de estilo en Figma */
+:root {
+	--salon-primario: #A84D70;
+	--salon-primario-hover: #8E3D5D;
+	--salon-fondo-suave: #F8E8EC;
+	--salon-fondo: #FBF6F2;
+	--salon-acento: #C9A15B;
+	--salon-texto: #3A2A30;
+	--salon-texto-sec: #7A6870;
+	--salon-deshabilitado: #D9D0D3;
+
+	/* Se reemplazan las variables base de Bootstrap */
+	--bs-body-bg: var(--salon-fondo);
+	--bs-body-color: var(--salon-texto);
+	--bs-body-font-family: 'DM Sans', system-ui, sans-serif;
+	--bs-link-color-rgb: 168, 77, 112;
+	--bs-link-hover-color-rgb: 142, 61, 93;
+}
+
+h1, h2, .titulo-serif {
+	font-family: 'Playfair Display', Georgia, serif;
+}
+
+.text-secundario {
+	color: var(--salon-texto-sec);
+}
+
+/* Se personaliza el botón primario con la paleta del salón */
+.btn-primary {
+	--bs-btn-bg: var(--salon-primario);
+	--bs-btn-border-color: var(--salon-primario);
+	--bs-btn-hover-bg: var(--salon-primario-hover);
+	--bs-btn-hover-border-color: var(--salon-primario-hover);
+	--bs-btn-active-bg: var(--salon-primario-hover);
+	--bs-btn-active-border-color: var(--salon-primario-hover);
+	--bs-btn-disabled-bg: var(--salon-deshabilitado);
+	--bs-btn-disabled-border-color: var(--salon-deshabilitado);
+	--bs-btn-disabled-color: var(--salon-texto-sec);
+	--bs-btn-focus-shadow-rgb: 168, 77, 112;
+}
+
+.btn-outline-primary {
+	--bs-btn-color: var(--salon-primario);
+	--bs-btn-border-color: var(--salon-primario);
+	--bs-btn-hover-bg: var(--salon-primario);
+	--bs-btn-hover-border-color: var(--salon-primario);
+	--bs-btn-active-bg: var(--salon-primario-hover);
+	--bs-btn-focus-shadow-rgb: 168, 77, 112;
+}
+
+/* Se aplican botones en forma de píldora con altura táctil cómoda */
+.btn-salon {
+	border-radius: 999px;
+	min-height: 48px;
+	padding-inline: 1.75rem;
+	font-weight: 700;
+}
+
+.form-control {
+	border-radius: 12px;
+	border-color: var(--salon-deshabilitado);
+	min-height: 48px;
+}
+
+.form-control:focus {
+	border-color: var(--salon-primario);
+	box-shadow: 0 0 0 0.2rem rgba(168, 77, 112, 0.2);
+}
+
+.tarjeta-salon {
+	background: #fff;
+	border: 0;
+	border-radius: 16px;
+	box-shadow: 0 6px 20px rgba(58, 42, 48, 0.08);
+}
+
+/* Se dibuja el logotipo provisional del salón */
+.logo-salon {
+	width: 40px;
+	height: 40px;
+	border-radius: 50%;
+	background: var(--salon-primario);
+	color: var(--salon-fondo);
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	font-weight: 700;
+}
+
+.fondo-suave {
+	background: var(--salon-fondo-suave);
+}
+
+.alert-salon {
+	background: var(--salon-fondo-suave);
+	color: var(--salon-primario-hover);
+	border: 0;
+	border-radius: 12px;
+}
+
+.text-primario {
+	color: var(--salon-primario);
+}
+
+/* Se agregan los enlaces de navegación del panel */
+.nav-admin {
+	padding: 0.5rem 0.9rem;
+	border-radius: 999px;
+	color: var(--salon-texto-sec);
+	text-decoration: none;
+	font-weight: 500;
+}
+
+.nav-admin:hover,
+.nav-admin.activo {
+	background: var(--salon-fondo-suave);
+	color: var(--salon-primario-hover);
+}
+
+/* Se resalta la tarjeta al pasar el mouse cuando es un enlace */
+.tarjeta-enlace {
+	transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.tarjeta-enlace:hover {
+	transform: translateY(-2px);
+	box-shadow: 0 10px 24px rgba(58, 42, 48, 0.12);
+}
+
+/* Se atenúan los días que la dueña no trabaja en la pantalla de horario */
+.dia-libre .hora-dia {
+	opacity: 0.45;
+}
+
+.form-check-input:checked {
+	background-color: var(--salon-primario);
+	border-color: var(--salon-primario);
+}
+
+/* Se muestran los tipos de bloqueo como tarjetas seleccionables */
+.opciones-tipo {
+	display: grid;
+	grid-template-columns: repeat(3, 1fr);
+	gap: 0.5rem;
+}
+
+.opcion-tipo {
+	border: 2px solid var(--salon-deshabilitado);
+	border-radius: 14px;
+	padding: 0.75rem 0.5rem;
+	text-align: center;
+	cursor: pointer;
+	min-height: 44px;
+	transition: border-color 0.15s ease, background 0.15s ease, transform 0.15s ease;
+}
+
+.opcion-tipo:hover {
+	border-color: var(--salon-primario);
+}
+
+/* Se resalta la tarjeta cuyo radio está elegido */
+.opcion-tipo:has(input:checked) {
+	border-color: var(--salon-primario);
+	background: var(--salon-fondo-suave);
+	transform: translateY(-1px);
+}
+
+/* Se conserva el contorno de foco para quien navega con teclado */
+.opcion-tipo:has(input:focus-visible) {
+	outline: 3px solid rgba(168, 77, 112, 0.35);
+	outline-offset: 2px;
+}
+
+.icono-bloqueo {
+	width: 44px;
+	height: 44px;
+	flex-shrink: 0;
+	border-radius: 50%;
+	background: var(--salon-fondo-suave);
+	color: var(--salon-primario);
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 1.2rem;
+}
+
+.etiqueta-tipo {
+	background: var(--salon-fondo-suave);
+	color: var(--salon-primario-hover);
+	font-weight: 500;
+}
+
+/* Se usa el dorado de acento para los avisos que requieren atención */
+.alert-aviso {
+	background: #FBF1DF;
+	color: #6B4E1A;
+	border: 0;
+	border-radius: 12px;
+}
+
+/* ===== Reserva de la clienta (HU-10, HU-11, HU-12) ===== */
+
+/* Se limita el ancho para que el flujo se lea como en un celular, también en escritorio */
+.contenedor-reserva {
+	max-width: 560px;
+}
+
+/* Se dibuja el indicador de pasos como cuatro círculos unidos por una línea */
+.pasos-reserva {
+	display: flex;
+	list-style: none;
+	padding: 0;
+	margin: 0;
+}
+
+.paso-item {
+	flex: 1;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 0.25rem;
+	position: relative;
+	font-size: 0.8rem;
+	color: var(--salon-texto-sec);
+}
+
+.paso-item:not(:first-child)::before {
+	content: '';
+	position: absolute;
+	top: 16px;
+	right: 50%;
+	width: 100%;
+	height: 2px;
+	background: var(--salon-deshabilitado);
+	z-index: 0;
+}
+
+.paso-num {
+	width: 32px;
+	height: 32px;
+	border-radius: 50%;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	background: #fff;
+	border: 2px solid var(--salon-deshabilitado);
+	font-weight: 700;
+	position: relative;
+	z-index: 1;
+}
+
+.paso-item.actual .paso-num,
+.paso-item.hecho .paso-num {
+	background: var(--salon-primario);
+	border-color: var(--salon-primario);
+	color: #fff;
+}
+
+.paso-item.actual,
+.paso-item.hecho {
+	color: var(--salon-primario-hover);
+	font-weight: 600;
+}
+
+.paso-item.hecho:not(:first-child)::before,
+.paso-item.actual:not(:first-child)::before {
+	background: var(--salon-primario);
+}
+
+/* Se muestran los servicios como tarjetas tocables */
+.opcion-servicio {
+	display: flex;
+	align-items: center;
+	gap: 1rem;
+	width: 100%;
+	padding: 1rem;
+	border: 2px solid transparent;
+	text-align: left;
+	color: inherit;
+	min-height: 56px;
+	transition: border-color 0.15s ease, transform 0.15s ease;
+}
+
+.opcion-servicio:hover,
+.opcion-servicio.elegida {
+	border-color: var(--salon-primario);
+}
+
+.opcion-servicio:active {
+	transform: scale(0.99);
+}
+
+/* Se arma el calendario con una cuadrícula de 7 columnas (lunes a domingo) */
+.calendario {
+	display: grid;
+	grid-template-columns: repeat(7, 1fr);
+	gap: 4px;
+	text-align: center;
+}
+
+.calendario-encabezado {
+	font-size: 0.75rem;
+	font-weight: 700;
+	color: var(--salon-texto-sec);
+	margin-bottom: 4px;
+}
+
+.calendario-mensaje {
+	grid-column: 1 / -1;
+}
+
+.dia {
+	aspect-ratio: 1;
+	min-height: 40px;
+	border: 0;
+	border-radius: 12px;
+	background: var(--salon-fondo-suave);
+	color: var(--salon-primario-hover);
+	font-weight: 700;
+	transition: background 0.15s ease, color 0.15s ease;
+}
+
+.dia:hover:not(:disabled),
+.dia.elegido {
+	background: var(--salon-primario);
+	color: #fff;
+}
+
+/* Se atenúan los días sin espacio, cerrados o fuera de rango */
+.dia:disabled {
+	background: transparent;
+	color: var(--salon-deshabilitado);
+	font-weight: 400;
+	text-decoration: line-through;
+	cursor: not-allowed;
+}
+
+.dia-hoy {
+	outline: 2px solid var(--salon-acento);
+	outline-offset: -2px;
+}
+
+.btn-mes {
+	width: 44px;
+	height: 44px;
+	border: 0;
+	border-radius: 50%;
+	background: var(--salon-fondo-suave);
+	color: var(--salon-primario-hover);
+}
+
+.btn-mes:disabled {
+	opacity: 0.35;
+}
+
+.muestra {
+	display: inline-block;
+	width: 12px;
+	height: 12px;
+	border-radius: 4px;
+	vertical-align: middle;
+}
+
+.muestra-libre {
+	background: var(--salon-fondo-suave);
+	border: 1px solid var(--salon-primario);
+}
+
+.muestra-ocupada {
+	background: var(--salon-deshabilitado);
+}
+
+/* Se muestran las horas como fichas en cuadrícula */
+.horas-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+	gap: 0.5rem;
+}
+
+.chip-hora {
+	min-height: 44px;
+	border: 2px solid var(--salon-primario);
+	border-radius: 999px;
+	background: #fff;
+	color: var(--salon-primario-hover);
+	font-weight: 700;
+	transition: background 0.15s ease, color 0.15s ease;
+}
+
+.chip-hora:hover {
+	background: var(--salon-primario);
+	color: #fff;
+}
+
+.resumen-reserva {
+	background: var(--salon-fondo-suave);
+	box-shadow: none;
+}
+
+/* Se usa un verde oscuro con buen contraste para el botón de WhatsApp */
+.btn-whatsapp {
+	--bs-btn-bg: #157347;
+	--bs-btn-border-color: #157347;
+	--bs-btn-color: #fff;
+	--bs-btn-hover-bg: #105c38;
+	--bs-btn-hover-border-color: #105c38;
+	--bs-btn-hover-color: #fff;
+	--bs-btn-active-bg: #105c38;
+	--bs-btn-active-color: #fff;
+}
+
+.icono-exito {
+	width: 72px;
+	height: 72px;
+	border-radius: 50%;
+	background: var(--salon-primario);
+	color: #fff;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 2.5rem;
+	animation: aparecer 0.4s ease-out;
+}
+
+@keyframes aparecer {
+	from {
+		transform: scale(0.6);
+		opacity: 0;
+	}
+	to {
+		transform: scale(1);
+		opacity: 1;
+	}
+}
+
+/* Se respetan las preferencias de quien pide menos movimiento */
+@media (prefers-reduced-motion: reduce) {
+	.icono-exito {
+		animation: none;
+	}
+}
+
+/* ===== Página de inicio (HU-13) ===== */
+
+.encabezado-publico {
+	position: sticky;
+	top: 0;
+	z-index: 10;
+	background: rgba(251, 246, 242, 0.92);
+	backdrop-filter: blur(8px);
+	border-bottom: 1px solid rgba(217, 208, 211, 0.6);
+}
+
+.titulo-portada em {
+	font-style: italic;
+	color: var(--salon-primario);
+}
+
+/* Se muestra el horario de hoy como una etiqueta discreta sobre el título */
+.etiqueta-hoy {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.4rem;
+	padding: 0.35rem 0.85rem;
+	border-radius: 999px;
+	background: #fff;
+	color: var(--salon-primario-hover);
+	font-size: 0.85rem;
+	font-weight: 600;
+	box-shadow: 0 4px 12px rgba(58, 42, 48, 0.08);
+}
+
+/* Se dibuja la ilustración de la portada con un degradado y burbujas con íconos */
+.ilustracion-portada {
+	position: relative;
+	min-height: 280px;
+	border-radius: 32px;
+	background:
+		radial-gradient(circle at 25% 30%, rgba(201, 161, 91, 0.35), transparent 45%),
+		radial-gradient(circle at 75% 70%, rgba(168, 77, 112, 0.35), transparent 50%),
+		var(--salon-fondo-suave);
+	overflow: hidden;
+}
+
+.burbuja {
+	position: absolute;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	border-radius: 50%;
+	background: #fff;
+	color: var(--salon-primario);
+	box-shadow: 0 10px 24px rgba(58, 42, 48, 0.12);
+	animation: flotar 6s ease-in-out infinite;
+}
+
+.burbuja-1 {
+	width: 88px;
+	height: 88px;
+	top: 18%;
+	left: 14%;
+	font-size: 2.2rem;
+}
+
+.burbuja-2 {
+	width: 64px;
+	height: 64px;
+	top: 12%;
+	right: 16%;
+	font-size: 1.6rem;
+	color: var(--salon-acento);
+	animation-delay: -2s;
+}
+
+.burbuja-3 {
+	width: 72px;
+	height: 72px;
+	bottom: 34%;
+	right: 30%;
+	font-size: 1.8rem;
+	animation-delay: -4s;
+}
+
+.tarjeta-flotante {
+	position: absolute;
+	left: 50%;
+	bottom: 24px;
+	transform: translateX(-50%);
+	display: flex;
+	align-items: center;
+	gap: 0.75rem;
+	padding: 0.75rem 1rem;
+	border-radius: 16px;
+	background: #fff;
+	box-shadow: 0 10px 24px rgba(58, 42, 48, 0.12);
+	white-space: nowrap;
+}
+
+@keyframes flotar {
+	0%, 100% {
+		transform: translateY(0);
+	}
+	50% {
+		transform: translateY(-10px);
+	}
+}
+
+/* Se centra el número de paso dentro de las tarjetas de "Reservar es muy fácil" */
+.tarjeta-salon .paso-num {
+	display: flex;
+	background: var(--salon-primario);
+	border-color: var(--salon-primario);
+	color: #fff;
+}
+
+.lista-horario li + li {
+	border-top: 1px solid var(--salon-fondo-suave);
+}
+
+.lista-horario .es-hoy {
+	color: var(--salon-primario-hover);
+}
+
+/* Se cierra la página con un bloque de color que invita a reservar */
+.cta-final {
+	border-radius: 24px;
+	background: linear-gradient(135deg, var(--salon-primario), var(--salon-primario-hover));
+	color: #fff;
+}
+
+.cta-final h2 {
+	color: #fff;
+}
+
+.pie-publico {
+	background: #fff;
+	border-top: 1px solid var(--salon-fondo-suave);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.burbuja {
+		animation: none;
+	}
+}
+
+/* ===== Agenda de la dueña (HU-14, HU-15, HU-16) ===== */
+
+/* Se marca cada cita con una franja de color a la izquierda según su estado */
+.cita-agenda {
+	border-left: 6px solid var(--salon-deshabilitado);
+}
+
+.cita-agenda.estado-pendiente {
+	border-left-color: var(--salon-acento);
+}
+
+.cita-agenda.estado-confirmada {
+	border-left-color: var(--salon-primario);
+}
+
+.cita-agenda.estado-completada {
+	border-left-color: #157347;
+}
+
+.cita-agenda.estado-cancelada {
+	opacity: 0.6;
+}
+
+.hora-cita {
+	min-width: 56px;
+	padding: 0.25rem 0.5rem;
+	border-radius: 12px;
+	background: var(--salon-fondo-suave);
+	color: var(--salon-primario-hover);
+}
+
+.etiqueta-estado {
+	background: var(--salon-fondo-suave);
+	color: var(--salon-primario-hover);
+	font-weight: 600;
+}
+
+.estado-pendiente .etiqueta-estado {
+	background: #FBF1DF;
+	color: #6B4E1A;
+}
+
+.estado-completada .etiqueta-estado {
+	background: #E3F2E9;
+	color: #105c38;
+}
+
+.estado-cancelada .etiqueta-estado {
+	background: var(--salon-deshabilitado);
+	color: var(--salon-texto);
+}
+
+/* Se acomodan los 7 días en columnas en escritorio y en lista en el celular */
+.semana-agenda {
+	display: grid;
+	grid-template-columns: 1fr;
+	gap: 0.75rem;
+}
+
+@media (min-width: 992px) {
+	.semana-agenda {
+		grid-template-columns: repeat(7, 1fr);
+	}
+
+	.dia-semana {
+		min-height: 220px;
+	}
+}
+
+.dia-semana.es-hoy {
+	outline: 2px solid var(--salon-acento);
+	outline-offset: -2px;
+}
+
+/* ===== Configuración del salón (HU-17) ===== */
+
+/* Se muestra una vista previa del encabezado del sitio con el nombre que se escribe */
+.vista-previa-nombre {
+	padding: 0.75rem 1rem;
+	border-radius: 12px;
+	background: var(--salon-fondo);
+	border: 1px dashed var(--salon-deshabilitado);
+}
+
+.form-select.form-control {
+	padding-right: 2.25rem;
+}

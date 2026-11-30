@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head th:replace="~{fragments/head :: head('Configuración')}"></head>
+<body>
+	<nav th:replace="~{fragments/admin :: nav('configuracion')}"></nav>
+
+	<main class="container py-4">
+		<div class="row justify-content-center">
+			<div class="col-12 col-lg-8">
+				<h1 class="h2 mb-1">Datos del salón</h1>
+				<p class="text-secundario mb-3">Lo que cambies aquí se ve de inmediato en tu sitio y en los mensajes de WhatsApp.</p>
+
+				<div th:if="${mensaje}" class="alert alert-salon d-flex gap-2 align-items-center" role="status">
+					<i class="bi bi-check-circle"></i><span th:text="${mensaje}">Mensaje</span>
+				</div>
+
+				<form th:action="@{/admin/configuracion}" th:object="${form}" method="post" novalidate>
+					<!-- Datos que ven las clientas -->
+					<section class="tarjeta-salon p-4 mb-3">
+						<h2 class="h5 mb-3"><i class="bi bi-shop text-primario me-2"></i>Tu salón</h2>
+
+						<!-- Vista previa del encabezado del sitio; se actualiza al escribir -->
+						<div class="vista-previa-nombre d-flex align-items-center gap-2 mb-3" aria-hidden="true">
+							<span class="logo-salon" id="previa-logo" th:text="${#strings.isEmpty(form.nombreSalon)} ? 'S' : ${#strings.toUpperCase(#strings.substring(form.nombreSalon, 0, 1))}">S</span>
+							<span class="fw-bold" id="previa-nombre" th:text="*{nombreSalon}">Salón de Belleza</span>
+							<span class="small text-secundario ms-auto">Así se ve en tu sitio</span>
+						</div>
+
+						<div class="mb-3">
+							<label for="nombreSalon" class="form-label fw-semibold small">Nombre del salón</label>
+							<input type="text" th:field="*{nombreSalon}" class="form-control" maxlength="100"
+								th:classappend="${#fields.hasErrors('nombreSalon')} ? 'is-invalid'">
+							<div class="invalid-feedback" th:errors="*{nombreSalon}">Error</div>
+						</div>
+						<div class="mb-3">
+							<label for="whatsapp" class="form-label fw-semibold small">WhatsApp</label>
+							<input type="tel" th:field="*{whatsapp}" class="form-control" maxlength="14" inputmode="numeric"
+								th:classappend="${#fields.hasErrors('whatsapp')} ? 'is-invalid'" placeholder="10 dígitos, ej. 7221234567">
+							<div class="invalid-feedback" th:errors="*{whatsapp}">Error</div>
+							<div class="form-text">Aquí te llegan los resúmenes de las citas que agendan las clientas.</div>
+						</div>
+						<div class="mb-1">
+							<label for="direccion" class="form-label fw-semibold small">Dirección <span class="text-secundario fw-normal">(opcional)</span></label>
+							<input type="text" th:field="*{direccion}" class="form-control" maxlength="200"
+								th:classappend="${#fields.hasErrors('direccion')} ? 'is-invalid'"
+								placeholder="Ej. Av. Morelos 123, Col. Centro, Toluca">
+							<div class="invalid-feedback" th:errors="*{direccion}">Error</div>
+							<div class="form-text">Se usa para el botón "Ver en el mapa" de la página de inicio.</div>
+						</div>
+					</section>
+
+					<!-- Reglas que usa el cálculo de horarios disponibles -->
+					<section class="tarjeta-salon p-4 mb-4">
+						<h2 class="h5 mb-3"><i class="bi bi-sliders text-primario me-2"></i>Reglas para reservar</h2>
+						<div class="row g-3">
+							<div class="col-12 col-md-4">
+								<label for="anticipacionMinHoras" class="form-label fw-semibold small">Anticipación mínima (horas)</label>
+								<input type="number" th:field="*{anticipacionMinHoras}" class="form-control" min="0" max="72"
+									th:classappend="${#fields.hasErrors('anticipacionMinHoras')} ? 'is-invalid'">
+								<div class="invalid-feedback" th:errors="*{anticipacionMinHoras}">Error</div>
+								<div class="form-text">Ej. con 2, a las 10:00 solo se puede reservar de 12:00 en adelante.</div>
+							</div>
+							<div class="col-12 col-md-4">
+								<label for="intervaloMin" class="form-label fw-semibold small">Horarios cada</label>
+								<select th:field="*{intervaloMin}" class="form-select form-control"
+									th:classappend="${#fields.hasErrors('intervaloMin')} ? 'is-invalid'">
+									<option th:each="m : ${ {10, 15, 20, 30, 60} }" th:value="${m}" th:text="${m} + ' minutos'">15 minutos</option>
+								</select>
+								<div class="invalid-feedback" th:errors="*{intervaloMin}">Error</div>
+								<div class="form-text">Separación entre las horas que ve la clienta.</div>
+							</div>
+							<div class="col-12 col-md-4">
+								<label for="diasMaxReserva" class="form-label fw-semibold small">Reservar hasta (días)</label>
+								<input type="number" th:field="*{diasMaxReserva}" class="form-control" min="1" max="365"
+									th:classappend="${#fields.hasErrors('diasMaxReserva')} ? 'is-invalid'">
+								<div class="invalid-feedback" th:errors="*{diasMaxReserva}">Error</div>
+								<div class="form-text">Qué tan adelante se puede agendar.</div>
+							</div>
+						</div>
+					</section>
+
+					<button type="submit" class="btn btn-primary btn-salon w-100">Guardar cambios</button>
+				</form>
+			</div>
+		</div>
+	</main>
+
+	<script>
+		// Se actualiza la vista previa del encabezado mientras la dueña escribe el nombre
+		(function () {
+			var campo = document.getElementById('nombreSalon');
+			var nombre = document.getElementById('previa-nombre');
+			var logo = document.getElementById('previa-logo');
+			campo.addEventListener('input', function () {
+				var texto = campo.value.trim();
+				nombre.textContent = texto || 'Nombre del salón';
+				logo.textContent = (texto.charAt(0) || 'S').toUpperCase();
+			});
+		})();
+	</script>
+</body>
+</html>

@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head th:replace="~{fragments/head :: head('Servicios')}"></head>
+<body>
+	<header th:replace="~{fragments/publico :: encabezado('servicios')}"></header>
+
+	<main class="container py-4">
+		<h1 class="mb-1">Nuestros servicios</h1>
+		<p class="text-secundario mb-4">Elige el que más te guste y resérvalo en línea en pocos pasos.</p>
+
+		<!-- Se muestran solo los servicios activos (HU-04) -->
+		<div th:if="${#lists.isEmpty(servicios)}" class="tarjeta-salon p-4 text-center text-secundario">
+			Estamos preparando nuestro catálogo. ¡Vuelve pronto!
+		</div>
+		<div class="row g-3">
+			<div class="col-12 col-md-6 col-lg-4" th:each="s : ${servicios}">
+				<div th:replace="~{fragments/servicios :: tarjeta(${s})}"></div>
+			</div>
+		</div>
+	</main>
+
+	<footer th:replace="~{fragments/publico :: pie}"></footer>
+</body>
+</html>

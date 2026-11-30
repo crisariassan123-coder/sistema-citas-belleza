@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head th:replace="~{fragments/head :: head('Inicio')}"></head>
+<body>
+	<header th:replace="~{fragments/publico :: encabezado('inicio')}"></header>
+
+	<main>
+		<div class="container">
+			<!-- Se confirma el cierre de sesión cuando se llega desde el panel -->
+			<div th:if="${param.salida}" class="alert alert-salon d-flex gap-2 align-items-center" role="status">
+				<i class="bi bi-check-circle"></i>
+				<span>Cerraste sesión correctamente.</span>
+			</div>
+		</div>
+
+		<!-- Portada: mensaje principal y botón para reservar (RF-01) -->
+		<section class="container py-3 py-md-5">
+			<div class="row align-items-center g-4">
+				<div class="col-md-6 order-2 order-md-1">
+					<span class="etiqueta-hoy mb-3" th:if="${horarioHoy}">
+						<i class="bi bi-clock"></i><span th:text="${horarioHoy}">Hoy abrimos de 10:00 a 19:00</span>
+					</span>
+					<h1 class="display-5 mb-3 titulo-portada">Belleza que te hace <em>sentir tú</em></h1>
+					<p class="lead text-secundario mb-4">
+						Agenda tu cita en línea en menos de un minuto, sin llamadas ni esperas.
+					</p>
+					<div class="d-flex flex-wrap gap-2">
+						<a th:href="@{/reservar}" class="btn btn-primary btn-salon d-inline-flex align-items-center">
+							<i class="bi bi-calendar-heart me-2"></i>Agenda tu cita
+						</a>
+						<a th:href="@{/servicios}" class="btn btn-outline-primary btn-salon d-inline-flex align-items-center">
+							Ver servicios
+						</a>
+					</div>
+				</div>
+				<!-- Ilustración decorativa hecha con CSS e íconos (sin fotos de stock) -->
+				<div class="col-md-6 order-1 order-md-2">
+					<div class="ilustracion-portada" aria-hidden="true">
+						<span class="burbuja burbuja-1"><i class="bi bi-scissors"></i></span>
+						<span class="burbuja burbuja-2"><i class="bi bi-stars"></i></span>
+						<span class="burbuja burbuja-3"><i class="bi bi-brush"></i></span>
+						<div class="tarjeta-flotante">
+							<span class="icono-bloqueo"><i class="bi bi-calendar-check"></i></span>
+							<div>
+								<div class="fw-bold small">Tu cita, a tu ritmo</div>
+								<div class="small text-secundario">Elige día y hora libres</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</section>
+
+		<!-- Cómo reservar en 3 pasos -->
+		<section class="fondo-suave py-5">
+			<div class="container">
+				<h2 class="text-center mb-4">Reservar es muy fácil</h2>
+				<div class="row g-3 text-center">
+					<div class="col-12 col-md-4">
+						<div class="tarjeta-salon p-4 h-100">
+							<span class="paso-num mx-auto mb-3">1</span>
+							<i class="bi bi-scissors fs-3 text-primario d-block mb-2"></i>
+							<h3 class="h6 fw-bold">Elige tu servicio</h3>
+							<p class="small text-secundario mb-0">Corte, color, uñas y más, con precio y duración claros.</p>
+						</div>
+					</div>
+					<div class="col-12 col-md-4">
+						<div class="tarjeta-salon p-4 h-100">
+							<span class="paso-num mx-auto mb-3">2</span>
+							<i class="bi bi-calendar3 fs-3 text-primario d-block mb-2"></i>
+							<h3 class="h6 fw-bold">Escoge día y hora</h3>
+							<p class="small text-secundario mb-0">Solo verás los horarios que de verdad están libres.</p>
+						</div>
+					</div>
+					<div class="col-12 col-md-4">
+						<div class="tarjeta-salon p-4 h-100">
+							<span class="paso-num mx-auto mb-3">3</span>
+							<i class="bi bi-whatsapp fs-3 text-primario d-block mb-2"></i>
+							<h3 class="h6 fw-bold">Confirma por WhatsApp</h3>
+							<p class="small text-secundario mb-0">Recibe tu resumen y mándalo con un toque.</p>
+						</div>
+					</div>
+				</div>
+			</div>
+		</section>
+
+		<!-- Se destacan los primeros servicios activos del catálogo (HU-04) -->
+		<section th:unless="${#lists.isEmpty(servicios)}" class="container py-5">
+			<div class="d-flex align-items-end justify-content-between mb-3">
+				<h2 class="mb-0">Servicios</h2>
+				<a th:href="@{/servicios}" class="fw-semibold text-decoration-none">Ver todos →</a>
+			</div>
+			<div class="row g-3">
+				<div class="col-12 col-md-6 col-lg-4" th:each="s : ${servicios}">
+					<div th:replace="~{fragments/servicios :: tarjeta(${s})}"></div>
+				</div>
+			</div>
+		</section>
+
+		<!-- Horario y ubicación -->
+		<section class="container py-4">
+			<div class="row g-3">
+				<div class="col-12 col-md-6">
+					<div class="tarjeta-salon p-4 h-100">
+						<h2 class="h4 mb-3"><i class="bi bi-clock text-primario me-2"></i>Horario</h2>
+						<ul class="list-unstyled mb-0 lista-horario">
+							<li th:each="h : ${horario}" class="d-flex justify-content-between gap-3 py-2"
+								th:classappend="${h.incluyeHoy} ? 'es-hoy'">
+								<span>
+									<span th:text="${h.dias}">Lunes a viernes</span>
+									<span th:if="${h.incluyeHoy}" class="badge rounded-pill etiqueta-tipo ms-1">Hoy</span>
+								</span>
+								<span class="fw-semibold" th:classappend="${!h.abierto} ? 'text-secundario fw-normal'"
+									th:text="${h.horas}">10:00 – 19:00</span>
+							</li>
+						</ul>
+					</div>
+				</div>
+				<div class="col-12 col-md-6">
+					<div class="tarjeta-salon p-4 h-100 d-flex flex-column">
+						<h2 class="h4 mb-3"><i class="bi bi-geo-alt text-primario me-2"></i>Encuéntranos</h2>
+						<p class="text-secundario flex-grow-1" th:text="${salon.direccion} ?: 'Pronto publicaremos nuestra dirección.'">
+							Toluca, Estado de México
+						</p>
+						<div class="d-grid gap-2">
+							<a th:if="${salon.enlaceMapa}" th:href="${salon.enlaceMapa}" target="_blank" rel="noopener"
+								class="btn btn-outline-primary btn-salon">
+								<i class="bi bi-map me-1"></i>Ver en el mapa
+							</a>
+							<a th:href="${salon.enlaceWhatsapp}" target="_blank" rel="noopener" class="btn btn-whatsapp btn-salon">
+								<i class="bi bi-whatsapp me-1"></i>Escríbenos por WhatsApp
+							</a>
+						</div>
+					</div>
+				</div>
+			</div>
+		</section>
+
+		<!-- Llamado final a reservar -->
+		<section class="container py-4">
+			<div class="cta-final text-center p-4 p-md-5">
+				<h2 class="mb-2">¿Lista para consentirte?</h2>
+				<p class="mb-4">Aparta tu lugar ahora; te toma menos de un minuto.</p>
+				<a th:href="@{/reservar}" class="btn btn-light btn-salon">
+					<i class="bi bi-calendar-heart me-2"></i>Agenda tu cita
+				</a>
+			</div>
+		</section>
+	</main>
+
+	<footer th:replace="~{fragments/publico :: pie}"></footer>
+</body>
+</html>
