@@ -17,20 +17,23 @@ import com.cristianarias.salon.bloqueo.BloqueoService;
 import com.cristianarias.salon.configuracion.ConfiguracionRepository;
 
 /**
- * Agenda de la dueña: citas por día y por semana (HU-14) y cambios de estado (HU-15).
+ * Agenda de la dueña: citas por día y por semana (HU-14), cambios de estado (HU-15)
+ * y eliminación de citas canceladas (HU-19).
  */
 @Service
 @Transactional(readOnly = true)
 public class AgendaService {
 
 	private final CitaRepository citaRepository;
+	private final ClientaRepository clientaRepository;
 	private final BloqueoService bloqueoService;
 	private final ConfiguracionRepository configuracionRepository;
 	private final Clock clock;
 
-	public AgendaService(CitaRepository citaRepository, BloqueoService bloqueoService,
-			ConfiguracionRepository configuracionRepository, Clock clock) {
+	public AgendaService(CitaRepository citaRepository, ClientaRepository clientaRepository,
+			BloqueoService bloqueoService, ConfiguracionRepository configuracionRepository, Clock clock) {
 		this.citaRepository = citaRepository;
+		this.clientaRepository = clientaRepository;
 		this.bloqueoService = bloqueoService;
 		this.configuracionRepository = configuracionRepository;
 		this.clock = clock;
@@ -43,8 +46,9 @@ public class AgendaService {
 	/**
 	 * Resumen de un día: citas en orden de hora, bloqueos y totales.
 	 * El ingreso estimado suma las citas que no están canceladas.
+	 * Las canceladas se incluyen en el resumen; la vista decide si mostrarlas (HU-19).
 	 */
-	public AgendaDia dia(LocalDate fecha) {
+	public AgendaDia dia(LocalDate fecha, boolean mostrarCanceladas) {
 		List<CitaAgenda> citas = convertir(citaRepository.buscarEntre(fecha, fecha));
 		List<Bloqueo> bloqueos = bloqueoService.bloqueosDelDia(fecha);
 		long activas = citas.stream().filter(c -> c.estado().isActiva()).count();
@@ -52,7 +56,7 @@ public class AgendaService {
 				.filter(c -> c.estado() != EstadoCita.CANCELADA)
 				.map(CitaAgenda::precioValor)
 				.reduce(BigDecimal.ZERO, BigDecimal::add);
-		return new AgendaDia(fecha, fecha.equals(hoy()), citas, bloqueos, activas, ingreso);
+		return new AgendaDia(fecha, fecha.equals(hoy()), citas, bloqueos, activas, ingreso, mostrarCanceladas);
 	}
 
 	/**
@@ -79,6 +83,29 @@ public class AgendaService {
 		Cita cita = citaRepository.findById(id).orElseThrow(() -> new CitaNoEncontradaException(id));
 		cita.cambiarEstado(nuevo);
 		return CitaAgenda.desde(cita, configuracionRepository.obtener().getNombreSalon());
+	}
+
+	/**
+	 * Se elimina una cita cancelada (HU-19). Si la clienta ya no tiene otras citas, también se borran
+	 * sus datos, lo que permite atender una solicitud de cancelación ARCO del aviso de privacidad.
+	 * Se regresan los datos de la cita para armar el mensaje de confirmación.
+	 */
+	@Transactional
+	public CitaAgenda eliminar(Long id) {
+		Cita cita = citaRepository.findById(id).orElseThrow(() -> new CitaNoEncontradaException(id));
+		if (!cita.getEstado().isEliminable()) {
+			throw new CitaNoEliminableException(cita.getEstado());
+		}
+		CitaAgenda datos = CitaAgenda.desde(cita, configuracionRepository.obtener().getNombreSalon());
+		Clienta clienta = cita.getClienta();
+
+		citaRepository.delete(cita);
+		// Se fuerza el borrado antes de consultar, así la cita eliminada ya no cuenta como "otra cita"
+		citaRepository.flush();
+		if (!citaRepository.existsByClientaId(clienta.getId())) {
+			clientaRepository.delete(clienta);
+		}
+		return datos;
 	}
 
 	private List<CitaAgenda> convertir(List<Cita> citas) {

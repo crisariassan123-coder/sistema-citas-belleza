@@ -32,9 +32,10 @@
 					<span class="fw-bold" th:text="${d.nombre}">Lunes</span>
 					<span class="small text-secundario" th:text="${d.fechaCorta}">30 nov</span>
 				</div>
-				<div th:if="${#lists.isEmpty(d.citas)}" class="small text-secundario">Sin citas</div>
+				<!-- Las citas canceladas no se muestran en la semana (HU-19) -->
+				<div th:if="${#lists.isEmpty(d.visibles)}" class="small text-secundario">Sin citas</div>
 				<ul class="list-unstyled mb-0 small">
-					<li th:each="c : ${d.citas}" class="d-flex gap-2 py-1"
+					<li th:each="c : ${d.visibles}" class="d-flex gap-2 py-1"
 						th:classappend="${!c.estado.activa} ? 'text-secundario text-decoration-line-through'">
 						<span class="fw-semibold" th:text="${c.horaInicio}">10:00</span>
 						<span class="text-truncate" th:text="${c.clienta} + ' · ' + ${c.servicio}">Ana · Corte</span>
