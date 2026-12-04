@@ -2,6 +2,10 @@
 <html xmlns:th="http://www.thymeleaf.org" lang="es">
 <head th:replace="~{fragments/head :: head('Agenda tu cita')}"></head>
 <body>
+	<!-- Se avisa que el sitio es una demostración cuando SALON_DEMO=true -->
+	<div th:if="${modoDemo}" class="franja-demo" role="note">
+		<i class="bi bi-info-circle me-1"></i>Sitio de demostración: no ingreses datos reales.
+	</div>
 	<header class="container py-3 d-flex align-items-center justify-content-between">
 		<a th:href="@{/}" class="d-flex align-items-center gap-2 text-decoration-none text-reset">
 			<span class="logo-salon" th:text="${#strings.isEmpty(nombreSalon)} ? 'S' : ${#strings.toUpperCase(#strings.substring(nombreSalon, 0, 1))}">S</span>
@@ -115,6 +119,10 @@
 				<button type="submit" class="btn btn-primary btn-salon w-100">
 					<i class="bi bi-calendar-check me-1"></i>Confirmar cita
 				</button>
+				<!-- Se pone el aviso a disposición antes de recabar los datos (consentimiento tácito, LFPDPPP) -->
+				<p class="small text-secundario text-center mt-2 mb-0">
+					Al confirmar aceptas nuestro <a th:href="@{/aviso-de-privacidad}" target="_blank">aviso de privacidad</a>.
+				</p>
 				<button type="button" class="btn btn-link px-0 mt-2" data-ir="3">← Cambiar hora</button>
 			</section>
 		</form>

@@ -24,6 +24,9 @@ public class PaginaController {
 	// Se limita el número de servicios que se destacan en la página de inicio
 	private static final int SERVICIOS_DESTACADOS = 3;
 
+	// Fecha de la versión vigente del aviso de privacidad; se actualiza cuando cambie su contenido
+	private static final String FECHA_AVISO = "30 de noviembre de 2026";
+
 	private final ServicioService servicioService;
 	private final HorarioService horarioService;
 	private final ConfiguracionRepository configuracionRepository;
@@ -59,6 +62,14 @@ public class PaginaController {
 		model.addAttribute("servicios", servicioService.listarActivos());
 		model.addAttribute("salon", InfoSalon.desde(configuracionRepository.obtener()));
 		return "servicios";
+	}
+
+	// Aviso de privacidad: se muestra con los datos del salón configurados por la dueña
+	@GetMapping("/aviso-de-privacidad")
+	public String avisoDePrivacidad(Model model) {
+		model.addAttribute("salon", InfoSalon.desde(configuracionRepository.obtener()));
+		model.addAttribute("actualizacion", FECHA_AVISO);
+		return "aviso-privacidad";
 	}
 
 	@GetMapping("/login")

@@ -2,6 +2,10 @@
 <html xmlns:th="http://www.thymeleaf.org" lang="es">
 <head th:replace="~{fragments/head :: head('Cita agendada')}"></head>
 <body>
+	<!-- Se avisa que el sitio es una demostración cuando SALON_DEMO=true -->
+	<div th:if="${modoDemo}" class="franja-demo" role="note">
+		<i class="bi bi-info-circle me-1"></i>Sitio de demostración: no ingreses datos reales.
+	</div>
 	<header class="container py-3 d-flex align-items-center justify-content-between">
 		<a th:href="@{/}" class="d-flex align-items-center gap-2 text-decoration-none text-reset">
 			<span class="logo-salon" th:text="${#strings.isEmpty(nombreSalon)} ? 'S' : ${#strings.toUpperCase(#strings.substring(nombreSalon, 0, 1))}">S</span>
