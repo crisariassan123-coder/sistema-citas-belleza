@@ -674,3 +674,24 @@ h1, h2, .titulo-serif {
 .form-select.form-control {
 	padding-right: 2.25rem;
 }
+
+/* ===== Aviso de privacidad y modo demostración ===== */
+
+.contenedor-aviso {
+	max-width: 760px;
+}
+
+.contenedor-aviso h2 {
+	color: var(--salon-primario-hover);
+	margin-top: 0.5rem;
+}
+
+/* Se muestra arriba de todo una franja dorada cuando el sitio es de demostración */
+.franja-demo {
+	background: #FBF1DF;
+	color: #6B4E1A;
+	text-align: center;
+	font-size: 0.85rem;
+	font-weight: 600;
+	padding: 0.4rem 1rem;
+}

@@ -19,4 +19,7 @@ public interface CitaRepository extends JpaRepository<Cita, Long> {
 			ORDER BY c.fecha, c.horaInicio
 			""")
 	List<Cita> buscarEntre(@Param("desde") LocalDate desde, @Param("hasta") LocalDate hasta);
+
+	// Se usa al eliminar una cita para saber si la clienta conserva otras (HU-19)
+	boolean existsByClientaId(Long clientaId);
 }

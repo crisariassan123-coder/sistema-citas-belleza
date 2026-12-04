@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 /**
- * Agenda de la dueña en el panel (HU-14, HU-15, HU-16).
+ * Agenda de la dueña en el panel (HU-14, HU-15, HU-16, HU-19).
  * La ruta /admin/** ya está protegida por SecurityConfig con el rol ADMIN.
  */
 @Controller
@@ -34,11 +34,12 @@ public class AdminAgendaController {
 	}
 
 	// Vista del día; sin fecha se muestra hoy. Ejemplo: /admin/agenda?fecha=2026-12-02
+	// Las citas canceladas se ocultan salvo que se pida canceladas=true (HU-19)
 	@GetMapping
 	public String dia(@RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fecha,
-			Model model) {
+			@RequestParam(defaultValue = "false") boolean canceladas, Model model) {
 		LocalDate dia = fecha != null ? fecha : agendaService.hoy();
-		model.addAttribute("dia", agendaService.dia(dia));
+		model.addAttribute("dia", agendaService.dia(dia, canceladas));
 		return "admin/agenda/dia";
 	}
 
@@ -60,16 +61,39 @@ public class AdminAgendaController {
 	// Cambio de estado (HU-15); se regresa al mismo día de la agenda
 	@PostMapping("/citas/{id}/estado")
 	public String cambiarEstado(@PathVariable Long id, @RequestParam EstadoCita estado,
-			@RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fecha, RedirectAttributes redirect) {
+			@RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fecha,
+			@RequestParam(defaultValue = "false") boolean canceladas, RedirectAttributes redirect) {
 		try {
 			CitaAgenda cita = agendaService.cambiarEstado(id, estado);
 			redirect.addFlashAttribute("mensaje", mensaje(cita));
 		} catch (TransicionNoPermitidaException e) {
 			redirect.addFlashAttribute("error", e.getMessage());
 		}
+		return regresarAlDia(fecha, canceladas, redirect);
+	}
+
+	// Eliminación de una cita cancelada (HU-19); se regresa al mismo día con el mismo filtro
+	@PostMapping("/citas/{id}/eliminar")
+	public String eliminar(@PathVariable Long id,
+			@RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fecha,
+			@RequestParam(defaultValue = "false") boolean canceladas, RedirectAttributes redirect) {
+		try {
+			CitaAgenda cita = agendaService.eliminar(id);
+			redirect.addFlashAttribute("mensaje",
+					"Se eliminó la cita cancelada de " + cita.clienta() + " (" + cita.horaInicio() + ").");
+		} catch (CitaNoEliminableException e) {
+			redirect.addFlashAttribute("error", e.getMessage());
+		}
+		return regresarAlDia(fecha, canceladas, redirect);
+	}
+
+	private static String regresarAlDia(LocalDate fecha, boolean canceladas, RedirectAttributes redirect) {
 		// Se manda la fecha como texto ISO (yyyy-MM-dd); si se pasa el LocalDate, Spring lo
 		// convierte con el formato corto del sistema (12/2/26) y la agenda no lo puede leer
 		redirect.addAttribute("fecha", fecha.toString());
+		if (canceladas) {
+			redirect.addAttribute("canceladas", "true");
+		}
 		return "redirect:/admin/agenda";
 	}
 

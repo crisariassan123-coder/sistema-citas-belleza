@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head th:replace="~{fragments/head :: head('Aviso de privacidad')}"></head>
+<body>
+	<header th:replace="~{fragments/publico :: encabezado('aviso')}"></header>
+
+	<!-- Aviso de privacidad integral conforme a la LFPDPPP (2025).
+	     Es una plantilla: los datos del responsable se toman de la configuración del salón,
+	     y la dueña debe revisarlo (de preferencia con asesoría legal) antes de usar el sitio con clientas reales. -->
+	<main class="container py-4 contenedor-aviso">
+		<h1 class="h2 mb-1">Aviso de privacidad</h1>
+		<p class="small text-secundario mb-4">Última actualización: <span th:text="${actualizacion}">30 de noviembre de 2026</span></p>
+
+		<section class="mb-4">
+			<h2 class="h5">1. Responsable de tus datos</h2>
+			<p>
+				<strong th:text="${salon.nombre}">Salón de Belleza</strong><span th:if="${salon.direccion}">, con domicilio en <span th:text="${salon.direccion}">Toluca</span>,</span> es responsable del tratamiento de tus datos personales. Puedes comunicarte por WhatsApp al
+				<a th:href="${salon.enlaceWhatsapp}" target="_blank" rel="noopener" th:text="${salon.whatsapp}">7220000000</a>.
+			</p>
+		</section>
+
+		<section class="mb-4">
+			<h2 class="h5">2. Datos que recabamos</h2>
+			<p>Al agendar una cita te pedimos únicamente:</p>
+			<ul>
+				<li>tu <strong>nombre</strong>, y</li>
+				<li>tu número de <strong>WhatsApp</strong> a 10 dígitos.</li>
+			</ul>
+			<p>No recabamos datos sensibles, financieros ni patrimoniales. El pago se realiza directamente en el salón.</p>
+		</section>
+
+		<section class="mb-4">
+			<h2 class="h5">3. Para qué usamos tus datos</h2>
+			<p>Tus datos se usan solo para:</p>
+			<ul>
+				<li>registrar y administrar tu cita;</li>
+				<li>confirmarla, recordártela o avisarte de algún cambio por WhatsApp.</li>
+			</ul>
+			<p>No usamos tus datos para publicidad ni los vendemos o compartimos con otras personas o empresas.</p>
+		</section>
+
+		<section class="mb-4">
+			<h2 class="h5">4. Dónde se guardan</h2>
+			<p>
+				El sitio y la base de datos se hospedan con proveedores de servicios en la nube (Render y Neon),
+				con servidores en Estados Unidos, que actúan únicamente como encargados del almacenamiento.
+				El sitio también carga tipografías e íconos desde servicios externos (Google Fonts y jsDelivr),
+				que pueden registrar tu dirección IP al visitar la página.
+			</p>
+		</section>
+
+		<section class="mb-4">
+			<h2 class="h5">5. Cookies</h2>
+			<p>
+				Usamos solo una cookie técnica de sesión, necesaria para que el sitio funcione (por ejemplo, para
+				mostrarte la confirmación de tu cita y proteger los formularios). No usamos cookies de análisis
+				ni de publicidad.
+			</p>
+		</section>
+
+		<section class="mb-4">
+			<h2 class="h5">6. Tus derechos</h2>
+			<p>
+				Puedes solicitar en cualquier momento el acceso, la rectificación o la cancelación de tus datos,
+				oponerte a su uso (derechos ARCO) o revocar tu consentimiento. Para hacerlo, escríbenos por
+				WhatsApp indicando tu nombre y el número con el que agendaste; te responderemos en los plazos que
+				establece la ley.
+			</p>
+		</section>
+
+		<section class="mb-4">
+			<h2 class="h5">7. Consentimiento</h2>
+			<p>Al confirmar una cita aceptas el tratamiento de tus datos en los términos de este aviso.</p>
+		</section>
+
+		<section class="mb-4">
+			<h2 class="h5">8. Cambios a este aviso</h2>
+			<p>Cualquier cambio a este aviso de privacidad se publicará en esta misma página.</p>
+		</section>
+	</main>
+
+	<footer th:replace="~{fragments/publico :: pie}"></footer>
+</body>
+</html>

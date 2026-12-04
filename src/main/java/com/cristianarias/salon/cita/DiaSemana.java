@@ -23,6 +23,11 @@ public record DiaSemana(LocalDate fecha, boolean esHoy, List<CitaAgenda> citas) 
 		return FECHA.format(fecha);
 	}
 
+	// En la semana no se muestran las citas canceladas (HU-19)
+	public List<CitaAgenda> getVisibles() {
+		return citas.stream().filter(c -> c.estado() != EstadoCita.CANCELADA).toList();
+	}
+
 	// Se cuentan solo las citas que ocupan la agenda
 	public long getActivas() {
 		return citas.stream().filter(c -> c.estado().isActiva()).count();
