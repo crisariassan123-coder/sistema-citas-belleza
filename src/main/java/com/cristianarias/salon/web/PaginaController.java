@@ -11,6 +11,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 
 import com.cristianarias.salon.configuracion.ConfiguracionRepository;
+import com.cristianarias.salon.foto.FotoService;
 import com.cristianarias.salon.horario.HorarioSemanal;
 import com.cristianarias.salon.horario.HorarioService;
 import com.cristianarias.salon.servicio.ServicioService;
@@ -25,18 +26,20 @@ public class PaginaController {
 	private static final int SERVICIOS_DESTACADOS = 3;
 
 	// Fecha de la versión vigente del aviso de privacidad; se actualiza cuando cambie su contenido
-	private static final String FECHA_AVISO = "30 de noviembre de 2026";
+	private static final String FECHA_AVISO = "2 de diciembre de 2026";
 
 	private final ServicioService servicioService;
 	private final HorarioService horarioService;
 	private final ConfiguracionRepository configuracionRepository;
+	private final FotoService fotoService;
 	private final Clock clock;
 
 	public PaginaController(ServicioService servicioService, HorarioService horarioService,
-			ConfiguracionRepository configuracionRepository, Clock clock) {
+			ConfiguracionRepository configuracionRepository, FotoService fotoService, Clock clock) {
 		this.servicioService = servicioService;
 		this.horarioService = horarioService;
 		this.configuracionRepository = configuracionRepository;
+		this.fotoService = fotoService;
 		this.clock = clock;
 	}
 
@@ -53,6 +56,9 @@ public class PaginaController {
 		model.addAttribute("horario", HorarioResumido.agrupar(semana, hoy));
 		model.addAttribute("horarioHoy", HorarioResumido.textoDeHoy(semana, hoy));
 		model.addAttribute("salon", InfoSalon.desde(configuracionRepository.obtener()));
+		// Fotos (HU-18): portada del salón y galerías de los servicios; sin portada se usa la ilustración
+		model.addAttribute("portada", fotoService.portada().orElse(null));
+		model.addAttribute("galerias", fotoService.galerias());
 		return "index";
 	}
 
@@ -61,6 +67,7 @@ public class PaginaController {
 	public String servicios(Model model) {
 		model.addAttribute("servicios", servicioService.listarActivos());
 		model.addAttribute("salon", InfoSalon.desde(configuracionRepository.obtener()));
+		model.addAttribute("galerias", fotoService.galerias());
 		return "servicios";
 	}
 

@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head th:replace="~{fragments/head :: head('Fotos')}"></head>
+<body>
+	<nav th:replace="~{fragments/admin :: nav('fotos')}"></nav>
+
+	<main class="container py-4">
+		<h1 class="h2 mb-1">Fotos</h1>
+		<p class="text-secundario mb-3">Muestra tu salón y tus trabajos: las clientas las ven en el inicio y en el catálogo.</p>
+
+		<!-- Se recuerda pedir permiso cuando una clienta aparece en la foto (aviso de privacidad) -->
+		<div class="alert alert-aviso d-flex gap-2 align-items-start" role="note">
+			<i class="bi bi-person-check mt-1"></i>
+			<span>Si en una foto se ve la cara de una clienta, <strong>pídele permiso antes de subirla</strong>.
+				Si después te pide quitarla, elimínala desde aquí.</span>
+		</div>
+
+		<div th:if="${mensaje}" class="alert alert-salon d-flex gap-2 align-items-center" role="status">
+			<i class="bi bi-check-circle"></i><span th:text="${mensaje}">Mensaje</span>
+		</div>
+		<div th:if="${error}" class="alert alert-aviso d-flex gap-2 align-items-center" role="alert">
+			<i class="bi bi-exclamation-triangle"></i><span th:text="${error}">Error</span>
+		</div>
+
+		<!-- Foto de portada del inicio -->
+		<section class="tarjeta-salon p-3 p-md-4 mb-4">
+			<h2 class="h5 mb-1">Foto de portada</h2>
+			<p class="small text-secundario mb-3">Aparece al lado de «Belleza que te hace sentir tú». Si no subes una, se muestra la ilustración.</p>
+			<div class="row g-3 align-items-center">
+				<div class="col-md-5">
+					<img th:if="${portada}" th:src="@{/fotos/{id}/miniatura(id=${portada.id})}" alt="Foto de portada actual"
+						class="foto-panel w-100">
+					<div th:unless="${portada}" class="foto-vacia">
+						<i class="bi bi-image fs-2"></i>
+						<span class="small">Aún no hay foto de portada</span>
+					</div>
+				</div>
+				<div class="col-md-7">
+					<form th:action="@{/admin/fotos/portada}" method="post" enctype="multipart/form-data"
+						class="form-subir-foto d-flex flex-wrap gap-2">
+						<label for="archivo-portada" class="visually-hidden">Elegir foto de portada</label>
+						<input id="archivo-portada" type="file" name="archivo" accept="image/jpeg,image/png" required
+							class="form-control flex-grow-1" style="min-height:44px; max-width:22rem">
+						<button type="submit" class="btn btn-primary btn-salon btn-sm" style="min-height:44px">
+							<i class="bi bi-upload me-1"></i><span th:text="${portada} ? 'Cambiar portada' : 'Subir portada'">Subir portada</span>
+						</button>
+					</form>
+					<form th:if="${portada}" th:action="@{/admin/fotos/portada/eliminar}" method="post" class="mt-2"
+						onsubmit="return confirm('¿Quitar la foto de portada? El inicio volverá a mostrar la ilustración.');">
+						<button type="submit" class="btn btn-light btn-salon btn-sm" style="min-height:44px">
+							<i class="bi bi-trash me-1"></i>Quitar portada
+						</button>
+					</form>
+				</div>
+			</div>
+		</section>
+
+		<!-- Fotos de los trabajos de cada servicio -->
+		<h2 class="h5 mb-1">Fotos de tus trabajos</h2>
+		<p class="small text-secundario mb-3">
+			Hasta <span th:text="${maximo}">6</span> fotos por servicio. La primera es la que se ve en la tarjeta del servicio.
+		</p>
+
+		<div th:if="${#lists.isEmpty(servicios)}" class="tarjeta-salon p-4 text-center text-secundario">
+			Primero agrega tus servicios en la sección <a th:href="@{/admin/servicios}">Servicios</a>.
+		</div>
+
+		<div class="d-grid gap-3">
+			<section th:each="s : ${servicios}" th:id="'servicio-' + ${s.id}" class="tarjeta-salon p-3 p-md-4"
+				th:with="galeria=${galerias[s.id]}, total=${galerias[s.id] != null ? galerias[s.id].total : 0}">
+				<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+					<div>
+						<span class="fw-bold" th:text="${s.nombre}">Corte y peinado</span>
+						<span th:unless="${s.activo}" class="badge rounded-pill etiqueta-estado ms-1">No visible</span>
+					</div>
+					<span class="small text-secundario" th:text="${total} + ' de ' + ${maximo} + ' fotos'">0 de 6 fotos</span>
+				</div>
+
+				<div th:if="${galeria}" class="rejilla-fotos mb-3">
+					<figure th:each="f, it : ${galeria.fotos}" class="m-0">
+						<img th:src="@{/fotos/{id}/miniatura(id=${f.id})}" th:alt="'Foto ' + ${it.count} + ' de ' + ${s.nombre}"
+							class="foto-panel w-100" loading="lazy">
+						<figcaption class="d-flex gap-1 mt-1">
+							<span th:if="${it.first}" class="badge rounded-pill etiqueta-tipo align-self-center">Principal</span>
+							<form th:unless="${it.first}" th:action="@{/admin/fotos/{id}/principal(id=${f.id})}" method="post" class="m-0">
+								<input type="hidden" name="servicioId" th:value="${s.id}">
+								<button type="submit" class="btn btn-light btn-salon btn-sm" style="min-height:40px"
+									th:attr="aria-label='Hacer principal la foto ' + ${it.count}">
+									<i class="bi bi-star"></i>
+								</button>
+							</form>
+							<form th:action="@{/admin/fotos/{id}/eliminar(id=${f.id})}" method="post" class="m-0 ms-auto"
+								onsubmit="return confirm('¿Eliminar esta foto? No se puede deshacer.');">
+								<input type="hidden" name="servicioId" th:value="${s.id}">
+								<button type="submit" class="btn btn-light btn-salon btn-sm" style="min-height:40px"
+									th:attr="aria-label='Eliminar la foto ' + ${it.count}">
+									<i class="bi bi-trash"></i>
+								</button>
+							</form>
+						</figcaption>
+					</figure>
+				</div>
+
+				<form th:if="${total < maximo}" th:action="@{/admin/fotos/servicios/{id}(id=${s.id})}" method="post"
+					enctype="multipart/form-data" class="form-subir-foto d-flex flex-wrap gap-2">
+					<label th:for="'archivo-' + ${s.id}" class="visually-hidden" th:text="'Elegir foto para ' + ${s.nombre}">Elegir foto</label>
+					<input th:id="'archivo-' + ${s.id}" type="file" name="archivo" accept="image/jpeg,image/png" required
+						class="form-control flex-grow-1" style="min-height:44px; max-width:22rem">
+					<button type="submit" class="btn btn-outline-primary btn-salon btn-sm" style="min-height:44px">
+						<i class="bi bi-plus-lg me-1"></i>Agregar foto
+					</button>
+				</form>
+				<p th:unless="${total < maximo}" class="small text-secundario mb-0">
+					Llegaste al máximo de fotos. Elimina una para subir otra.
+				</p>
+			</section>
+		</div>
+	</main>
+
+	<!-- Se reduce la foto en el navegador antes de subirla: sube más rápido desde el celular -->
+	<script th:src="@{/js/subir-fotos.js}"></script>
+</body>
+</html>

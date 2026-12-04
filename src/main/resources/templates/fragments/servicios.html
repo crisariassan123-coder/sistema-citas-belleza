@@ -2,7 +2,17 @@
 <html xmlns:th="http://www.thymeleaf.org" lang="es">
 <body>
 	<!-- Se reutiliza la tarjeta de servicio en el inicio y en el catálogo (diseño del prototipo) -->
-	<div th:fragment="tarjeta(s)" class="tarjeta-salon p-4 h-100 d-flex flex-column">
+	<div th:fragment="tarjeta(s)" class="tarjeta-salon p-4 h-100 d-flex flex-column"
+		th:with="galeria=${galerias != null ? galerias[s.id] : null}">
+		<!-- Foto principal del servicio; al tocarla se abre la galería con todas sus fotos (HU-18) -->
+		<button th:if="${galeria}" type="button" class="foto-servicio" th:data-fotos="${galeria.ids}"
+			th:data-titulo="${s.nombre}" th:attr="aria-label='Ver fotos de ' + ${s.nombre}">
+			<img th:src="@{/fotos/{id}/miniatura(id=${galeria.principal.id})}" th:alt="'Trabajo de ' + ${s.nombre}"
+				loading="lazy" width="480" height="360">
+			<span th:if="${galeria.total > 1}" class="contador-fotos">
+				<i class="bi bi-images me-1"></i><span th:text="${galeria.total}">3</span>
+			</span>
+		</button>
 		<h3 class="h5 fw-bold mb-1" th:text="${s.nombre}">Corte y peinado</h3>
 		<p class="small text-secundario flex-grow-1 mb-3" th:text="${s.descripcion}">Descripción del servicio</p>
 		<div class="d-flex align-items-center justify-content-between">
@@ -14,5 +24,22 @@
 		<a th:href="@{/reservar(servicioId=${s.id})}" class="btn btn-outline-primary btn-salon btn-sm mt-3 w-100"
 			style="min-height:44px">Reservar</a>
 	</div>
+
+	<!-- Visor de fotos que comparten el inicio y el catálogo; lo controla /js/galeria.js (HU-18) -->
+	<th:block th:fragment="galeria">
+		<dialog id="galeria" class="galeria" th:data-base="@{/fotos/}" aria-label="Fotos del servicio">
+			<div class="galeria-barra">
+				<span class="galeria-titulo fw-bold">Servicio</span>
+				<span class="galeria-contador small">1 / 3</span>
+				<button type="button" class="galeria-cerrar" aria-label="Cerrar"><i class="bi bi-x-lg"></i></button>
+			</div>
+			<div class="galeria-cuerpo">
+				<button type="button" class="galeria-anterior" aria-label="Foto anterior"><i class="bi bi-chevron-left"></i></button>
+				<img class="galeria-imagen" src="" alt="">
+				<button type="button" class="galeria-siguiente" aria-label="Foto siguiente"><i class="bi bi-chevron-right"></i></button>
+			</div>
+		</dialog>
+		<script th:src="@{/js/galeria.js}"></script>
+	</th:block>
 </body>
 </html>
