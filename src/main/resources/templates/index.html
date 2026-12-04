@@ -33,13 +33,18 @@
 						</a>
 					</div>
 				</div>
-				<!-- Ilustración decorativa hecha con CSS e íconos (sin fotos de stock) -->
+				<!-- Foto del salón que sube la dueña (HU-18); sin foto se muestra la ilustración hecha con CSS e íconos -->
 				<div class="col-md-6 order-1 order-md-2">
-					<div class="ilustracion-portada" aria-hidden="true">
-						<span class="burbuja burbuja-1"><i class="bi bi-scissors"></i></span>
-						<span class="burbuja burbuja-2"><i class="bi bi-stars"></i></span>
-						<span class="burbuja burbuja-3"><i class="bi bi-brush"></i></span>
-						<div class="tarjeta-flotante">
+					<div class="ilustracion-portada" th:classappend="${portada} ? 'con-foto'">
+						<img th:if="${portada}" class="foto-portada" th:src="@{/fotos/{id}(id=${portada.id})}"
+							th:alt="'Foto de ' + ${salon.nombre}" th:width="${portada.ancho}" th:height="${portada.alto}"
+							fetchpriority="high">
+						<th:block th:unless="${portada}">
+							<span class="burbuja burbuja-1" aria-hidden="true"><i class="bi bi-scissors"></i></span>
+							<span class="burbuja burbuja-2" aria-hidden="true"><i class="bi bi-stars"></i></span>
+							<span class="burbuja burbuja-3" aria-hidden="true"><i class="bi bi-brush"></i></span>
+						</th:block>
+						<div class="tarjeta-flotante" aria-hidden="true">
 							<span class="icono-bloqueo"><i class="bi bi-calendar-check"></i></span>
 							<div>
 								<div class="fw-bold small">Tu cita, a tu ritmo</div>
@@ -149,5 +154,6 @@
 	</main>
 
 	<footer th:replace="~{fragments/publico :: pie}"></footer>
+	<th:block th:replace="~{fragments/servicios :: galeria}"></th:block>
 </body>
 </html>
