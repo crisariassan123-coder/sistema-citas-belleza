@@ -8,7 +8,7 @@ import java.util.Set;
  *
  * Transiciones permitidas:
  * PENDIENTE → CONFIRMADA → COMPLETADA, y PENDIENTE / CONFIRMADA → CANCELADA.
- * COMPLETADA y CANCELADA son estados finales.
+ * COMPLETADA y CANCELADA son estados finales. Una cita CANCELADA se puede eliminar (HU-19).
  */
 public enum EstadoCita {
 
@@ -50,5 +50,10 @@ public enum EstadoCita {
 	// Solo las citas pendientes y confirmadas ocupan la agenda (igual que la restricción citas_sin_empalmes)
 	public boolean isActiva() {
 		return this == PENDIENTE || this == CONFIRMADA;
+	}
+
+	// Solo se permite borrar una cita cancelada (HU-19); las demás siguen en la agenda o forman el historial
+	public boolean isEliminable() {
+		return this == CANCELADA;
 	}
 }
