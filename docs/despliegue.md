@@ -52,3 +52,21 @@ Los valores secretos se escriben solo en Render; nunca se suben al repositorio.
 - **Memoria:** el `Dockerfile` limita la memoria de Java (`JAVA_TOOL_OPTIONS`) para caber en los 512 MB del plan gratuito.
 - **Puerto y HTTPS:** la aplicación lee el puerto de la variable `PORT` que asigna Render y respeta las cabeceras `X-Forwarded-*` de su proxy (`server.forward-headers-strategy=framework`).
 - **Nuevas versiones:** cada merge a `main` vuelve a desplegar automáticamente.
+- **Conexiones a Neon:** el pool de conexiones (HikariCP) no deja conexiones abiertas en reposo (`minimum-idle=0`) y cierra las que llevan 1 minuto sin usarse (`idle-timeout`). Sin esto, una aplicación siempre encendida mantendría despierta la base de datos y agotaría las horas de cómputo gratuitas de Neon; al llegar a ese límite, Neon suspende la base hasta el mes siguiente.
+
+## Sitio de la clienta (producción)
+
+El plan gratuito sirve para la demostración del portafolio, pero no para un negocio real: tras 15 minutos sin visitas, la siguiente clienta espera alrededor de un minuto a que el sitio despierte. Para el salón se usa:
+
+| Pieza | Plan | Costo aproximado |
+|---|---|---|
+| Render | **Starter** (512 MB, siempre encendido) | 7 USD al mes |
+| Neon | Free (1 GB y 100 horas de cómputo por proyecto al mes) | 0 USD |
+| Dominio propio (opcional) | Se conecta en Render → *Settings* → *Custom Domains* | 10 a 20 USD al año |
+
+Recomendaciones:
+
+- **Separar la demo del sitio real:** dos servicios en Render y dos proyectos en Neon. La demo usa `SALON_DEMO=true` y datos de prueba; el sitio de la clienta usa `SALON_DEMO=false` (o no define la variable) y sus datos reales.
+- **No configurar un *Health Check Path* que consulte la base de datos** (por ejemplo `/`): Render lo visitaría cada pocos segundos y Neon nunca se apagaría. Basta con dejarlo vacío; Render revisa que el puerto responda.
+- **Revisar el consumo de Neon** en su consola (*Usage*) durante el primer mes.
+- Activar la **verificación en dos pasos** en Render, Neon y GitHub, porque las cuentas administran datos de clientas reales.
